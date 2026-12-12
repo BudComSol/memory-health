@@ -136,6 +136,10 @@ class TWCMI_Admin_Page {
 			self::render_diagnose_page();
 			return;
 		}
+		if ( 'profiler' === $tab ) {
+			self::render_profiler_page();
+			return;
+		}
 
 		$settings       = TWCMI::get_settings();
 		$memory         = TWCMI_Helper::get_memory_data();
@@ -326,6 +330,7 @@ class TWCMI_Admin_Page {
 			'dashboard'  => __( 'Dashboard', 'memory-health' ),
 			'thresholds' => __( 'Memory Thresholds', 'memory-health' ),
 			'diagnose'   => __( 'Diagnose', 'memory-health' ),
+			'profiler'   => __( 'Plugin Profiler', 'memory-health' ),
 		);
 		echo '<nav class="nav-tab-wrapper wmh-tabs" aria-label="' . esc_attr__( 'Site Memory Inspector views', 'memory-health' ) . '">';
 		foreach ( $tabs as $tab => $label ) {
@@ -339,6 +344,37 @@ class TWCMI_Admin_Page {
 			);
 		}
 		echo '</nav>';
+	}
+
+	/**
+	 * Render the on-demand plugin comparison.
+	 */
+	private static function render_profiler_page() {
+		$allowed = TWCMI_Plugin_Profiler::can_profile();
+		?>
+		<div class="wrap site-memory-inspector-wrap">
+			<header class="wmh-header"><div><h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1></div></header>
+			<?php self::render_tabs( 'profiler' ); ?>
+			<section class="wmh-card">
+				<h2><?php esc_html_e( 'Plugin Memory Profiler', 'memory-health' ); ?></h2>
+				<p><?php esc_html_e( 'Compare the peak PHP memory of an anonymous homepage request with a separate request excluding each active plugin. A positive difference means the baseline used more memory; a negative difference means it used less.', 'memory-health' ); ?></p>
+				<p><?php esc_html_e( 'These are estimates, not memory owned by a plugin. Request variation, caches, dependencies, and errors can change results. Admin screens and other URLs may behave differently. Must-use plugins are not tested.', 'memory-health' ); ?></p>
+				<p><strong><?php esc_html_e( 'Each test runs the site with one plugin temporarily excluded from that request only. This can trigger errors or side effects. Run on a staging site first.', 'memory-health' ); ?></strong></p>
+				<?php if ( $allowed ) : ?>
+					<button type="button" class="button button-primary" id="wmh-profile-start"><?php esc_html_e( 'Run profiler', 'memory-health' ); ?></button>
+					<p id="wmh-profile-status" role="status" aria-live="polite"></p>
+					<div class="wmh-table-scroll">
+						<table class="widefat striped" id="wmh-profile-results" hidden>
+							<thead><tr><th scope="col"><?php esc_html_e( 'Plugin', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Peak without plugin', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Difference from baseline', 'memory-health' ); ?></th></tr></thead>
+							<tbody></tbody>
+						</table>
+					</div>
+				<?php else : ?>
+					<p><?php esc_html_e( 'You need permission to activate plugins and, on multisite, super administrator access to run the profiler.', 'memory-health' ); ?></p>
+				<?php endif; ?>
+			</section>
+		</div>
+		<?php
 	}
 
 	/**

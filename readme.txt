@@ -30,6 +30,7 @@ Features:
 * Health status indicators.
 * Memory thresholds, limits, and recommendations.
 * Read-only PHP memory, OPcache, garbage collection, and extension diagnostics.
+* On-demand plugin-by-plugin homepage peak memory comparisons.
 * Live admin bar memory indicator. 
 
 * Dashboard widget.
@@ -82,6 +83,10 @@ A4 - Dashboard status levels begin at 70% (warning), 85% (danger), and 90% (crit
 Q5 - What does the Diagnose tab measure?
 
 A5 - It shows a snapshot of the current admin request and available PHP runtime settings. Other requests may use different amounts of memory or different settings. OPcache statistics may be unavailable or shared between requests.
+
+Q6 - How does the Plugin Profiler work?
+
+A6 - An administrator starts anonymous loopback homepage requests: one baseline and one with each active plugin excluded from that request. The peak difference is an estimate, not the plugin's own allocation. Caching, plugin dependencies and request variation affect results; other URLs and admin requests may differ. Testing can cause errors or side effects, so use a staging site first. Must-use plugins are not tested. Multisite profiling requires a super administrator. The profiler requires loopback requests, direct access to its PHP endpoint, and a plugin URL on the same origin as the WordPress site URL; unusual WordPress directory layouts or server restrictions may prevent it from running.
 
 
 == Screenshots ==
