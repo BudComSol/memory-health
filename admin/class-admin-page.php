@@ -24,6 +24,57 @@ class TWCMI_Admin_Page {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+		add_action( 'admin_init', array( __CLASS__, 'handle_review_banner_dismissal' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'render_review_banner' ) );
+	}
+
+	/**
+	 * Persist dismissal of the plugin review banner.
+	 */
+	public static function handle_review_banner_dismissal() {
+		if ( empty( $_GET['twcmi_dismiss_review'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+
+		check_admin_referer( 'twcmi_dismiss_review' );
+		update_user_meta( get_current_user_id(), 'twcmi_review_banner_dismissed', 1 );
+		wp_safe_redirect( admin_url( 'plugins.php' ) );
+		exit;
+	}
+
+	/**
+	 * Show a dismissible review prompt at the top of the Plugins page.
+	 */
+	public static function render_review_banner() {
+		if ( ! is_admin() || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( empty( $screen ) || 'plugins' !== $screen->id ) {
+			return;
+		}
+
+		if ( get_user_meta( get_current_user_id(), 'twcmi_review_banner_dismissed', true ) ) {
+			return;
+		}
+
+		$dismiss_url = wp_nonce_url(
+			add_query_arg( 'twcmi_dismiss_review', '1', admin_url( 'plugins.php' ) ),
+			'twcmi_dismiss_review'
+		);
+		?>
+		<div class="notice notice-info wmh-review-banner">
+			<a class="wmh-review-banner-close" href="<?php echo esc_url( $dismiss_url ); ?>" aria-label="<?php esc_attr_e( 'Dismiss review request', 'memory-health' ); ?>">
+				<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+			</a>
+			<p>
+				<?php esc_html_e( 'If you like our plugin, we would be grateful if you awarded it', 'memory-health' ); ?>
+				<a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/memory-health/reviews/?rate=5#new-post' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '5 stars', 'memory-health' ); ?></a>.
+				<?php esc_html_e( 'It really helps our exposure.', 'memory-health' ); ?>
+			</p>
+		</div>
+		<?php
 	}
 
 	/**
@@ -32,7 +83,7 @@ class TWCMI_Admin_Page {
 	public static function register_menu() {
 		add_menu_page(
 			__( 'Site Memory Inspector', 'memory-health' ),
-			__( 'SMI', 'memory-health' ),
+			__( 'SM-Inspector', 'memory-health' ),
 			'manage_options',
 			self::SLUG,
 			array( __CLASS__, 'render_page' ),
@@ -47,7 +98,7 @@ class TWCMI_Admin_Page {
 	 * @param string $hook Current hook.
 	 */
 	public static function enqueue_assets( $hook ) {
-		if ( 'toplevel_page_' . self::SLUG !== $hook ) {
+		if ( 'plugins.php' !== $hook && 'toplevel_page_' . self::SLUG !== $hook ) {
 			return;
 		}
 
@@ -422,15 +473,15 @@ class TWCMI_Admin_Page {
 				/* translators: %d: configured admin notice threshold percentage. */
 				echo esc_html( sprintf( __( 'Admin notices have a separate configurable trigger, currently %d%%.', 'memory-health' ), $settings['alert_threshold'] ) );
 				?> <?php echo esc_html( empty( $settings['enable_admin_alerts'] ) ? __( 'Admin notices are currently disabled.', 'memory-health' ) : '' ); ?></p>
-				<h3><?php esc_html_e( 'Assessment & Recommendations', 'memory-health' ); ?></h3>
+				<h3><strong><?php esc_html_e( 'Assessment & Recommendations', 'memory-health' ); ?></strong></h3>
 				<?php if ( $limit <= 0 ) : ?>
-					<p class="wmh-assessment wmh-assessment-warning"><?php esc_html_e( 'The limit used for status is unlimited or unknown, so percentage thresholds cannot be calculated.', 'memory-health' ); ?></p>
+					<p class="wmh-assessment wmh-assessment-warning"><strong><?php esc_html_e( 'The limit used for status is unlimited or unknown, so percentage thresholds cannot be calculated.', 'memory-health' ); ?></strong></p>
 				<?php elseif ( $limit < 128 * MB_IN_BYTES ) : ?>
-					<p class="wmh-assessment wmh-assessment-critical"><?php esc_html_e( 'The limit used for status is low. Consider at least 128 MB; larger or more demanding sites may need more. Check your hosting configuration before changing limits.', 'memory-health' ); ?></p>
+					<p class="wmh-assessment wmh-assessment-critical"><strong><?php esc_html_e( 'The limit used for status is low. Consider at least 128 MB; larger or more demanding sites may need more. Check your hosting configuration before changing limits.', 'memory-health' ); ?></strong></p>
 				<?php elseif ( $limit < 256 * MB_IN_BYTES ) : ?>
-					<p class="wmh-assessment wmh-assessment-warning"><?php esc_html_e( 'This limit may be sufficient for many sites, but demanding plugins or tasks may need more memory.', 'memory-health' ); ?></p>
+					<p class="wmh-assessment wmh-assessment-warning"><strong><?php esc_html_e( 'This limit may be sufficient for many sites, but demanding plugins or tasks may need more memory.', 'memory-health' ); ?></strong></p>
 				<?php else : ?>
-					<p class="wmh-assessment wmh-assessment-healthy"><?php esc_html_e( 'The limit used for status provides a reasonable starting point for many sites. Monitor actual usage for demanding tasks.', 'memory-health' ); ?></p>
+					<p class="wmh-assessment wmh-assessment-healthy"><strong><?php esc_html_e( 'The limit used for status provides a reasonable starting point for many sites. Monitor actual usage for demanding tasks.', 'memory-health' ); ?></strong></p>
 				<?php endif; ?>
 			</section>
 		</div>
