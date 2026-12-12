@@ -6,6 +6,10 @@
 	color: #ffd35a;
 }
 
+#wpadminbar .site-memory-inspector-admin-bar-danger > .ab-item {
+	color: #ffad70;
+}
+
 #wpadminbar .site-memory-inspector-admin-bar-critical > .ab-item {
 	color: #ff7a7a;
 }

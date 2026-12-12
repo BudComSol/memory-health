@@ -28,6 +28,7 @@ Features:
 
 * Real-time memory usage dashboard.
 * Health status indicators.
+* Memory thresholds, limits, and recommendations.
 * Live admin bar memory indicator. 
 
 * Dashboard widget.
@@ -72,6 +73,10 @@ A2 - No, current versions focus on current memory usage, peak usage, health stat
 Q3 - Who can view Site Memory Inspector?
 
 A3 - Administrators with the `manage_options` capability can access Site Memory Inspector.
+
+Q4 - How do the status thresholds relate to admin alerts?
+
+A4 - Dashboard status levels begin at 70% (warning), 85% (danger), and 90% (critical). The admin notice has a separate configurable trigger. Percentages use the WordPress default memory limit, falling back to the PHP runtime limit if necessary.
 
 
 == Screenshots ==
