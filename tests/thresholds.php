@@ -64,6 +64,8 @@ $twcmi_html = ob_get_clean();
 twcmi_check( false !== strpos( $twcmi_html, 'Memory Thresholds' ), 'Thresholds view missing' );
 twcmi_check( false !== strpos( $twcmi_html, 'currently 80%' ), 'Configured notice trigger missing' );
 twcmi_check( false !== strpos( $twcmi_html, 'aria-current="page"' ), 'Active tab missing' );
+twcmi_check( false !== strpos( $twcmi_html, '<h3><strong>Assessment &amp; Recommendations</strong></h3>' ), 'Assessment heading is not bold' );
+twcmi_check( false !== strpos( $twcmi_html, '<strong>The limit used for status' ) || false !== strpos( $twcmi_html, '<strong>This limit may be' ) || false !== strpos( $twcmi_html, '<strong>The limit used for status is' ), 'Assessment advice is not bold' );
 
 if ( isset( $argv[1] ) && 'unlimited' === $argv[1] ) {
 	twcmi_check( false !== strpos( $twcmi_html, 'percentage thresholds cannot be calculated' ), 'Unlimited limit was not reported' );
