@@ -1,0 +1,15 @@
+#wpadminbar .site-memory-inspector-admin-bar-healthy > .ab-item {
+	color: #7ee36f;
+}
+
+#wpadminbar .site-memory-inspector-admin-bar-warning > .ab-item {
+	color: #ffd35a;
+}
+
+#wpadminbar .site-memory-inspector-admin-bar-critical > .ab-item {
+	color: #ff7a7a;
+}
+
+#wpadminbar #wp-admin-bar-site-memory-inspector .ab-icon::before {
+	top: 2px;
+}
