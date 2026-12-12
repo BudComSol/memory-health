@@ -24,6 +24,8 @@
 }
 
 .wmh-review-banner {
+	background-color: #edfaef;
+	border-left-color: #46b450;
 	position: relative;
 	padding-right: 38px;
 }
