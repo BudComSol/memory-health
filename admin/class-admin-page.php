@@ -75,6 +75,13 @@ class TWCMI_Admin_Page {
 			wp_die( esc_html__( 'You do not have permission to access Site Memory Inspector.', 'memory-health' ) );
 		}
 
+		// This parameter selects a read-only view and does not change settings.
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'dashboard'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'thresholds' === $tab ) {
+			self::render_thresholds_page();
+			return;
+		}
+
 		$settings       = TWCMI::get_settings();
 		$memory         = TWCMI_Helper::get_memory_data();
 		$server         = TWCMI_Helper::get_server_info( ! empty( $settings['show_server_ip'] ) );
@@ -99,6 +106,8 @@ class TWCMI_Admin_Page {
 					<span aria-hidden="true"></span><?php echo esc_html( $status['label'] ); ?>
 				</span>
 			</header>
+
+			<?php self::render_tabs( 'dashboard' ); ?>
 
 			<div class="wmh-layout">
 				<main class="wmh-main">
@@ -171,8 +180,9 @@ class TWCMI_Admin_Page {
 					<section class="wmh-card" aria-labelledby="wmh-guide-title">
 						<h2 id="wmh-guide-title"><?php esc_html_e( 'Status Guide', 'memory-health' ); ?></h2>
 						<ul class="wmh-guide">
-							<li><span class="wmh-dot wmh-dot-healthy"></span><strong><?php esc_html_e( 'Healthy', 'memory-health' ); ?></strong><span><?php esc_html_e( '0 - 70%', 'memory-health' ); ?></span><p><?php esc_html_e( 'Your site is using memory well.', 'memory-health' ); ?></p></li>
-							<li><span class="wmh-dot wmh-dot-warning"></span><strong><?php esc_html_e( 'Warning', 'memory-health' ); ?></strong><span><?php esc_html_e( '70 - 90%', 'memory-health' ); ?></span><p><?php esc_html_e( 'Memory usage is high.', 'memory-health' ); ?></p></li>
+							<li><span class="wmh-dot wmh-dot-healthy"></span><strong><?php esc_html_e( 'Healthy', 'memory-health' ); ?></strong><span><?php esc_html_e( 'Below 70%', 'memory-health' ); ?></span><p><?php esc_html_e( 'Your site is using memory well.', 'memory-health' ); ?></p></li>
+							<li><span class="wmh-dot wmh-dot-warning"></span><strong><?php esc_html_e( 'Warning', 'memory-health' ); ?></strong><span><?php esc_html_e( '70 - below 85%', 'memory-health' ); ?></span><p><?php esc_html_e( 'Memory usage is high.', 'memory-health' ); ?></p></li>
+							<li><span class="wmh-dot wmh-dot-danger"></span><strong><?php esc_html_e( 'Danger', 'memory-health' ); ?></strong><span><?php esc_html_e( '85 - below 90%', 'memory-health' ); ?></span><p><?php esc_html_e( 'Memory usage is very high.', 'memory-health' ); ?></p></li>
 							<li><span class="wmh-dot wmh-dot-critical"></span><strong><?php esc_html_e( 'Critical', 'memory-health' ); ?></strong><span><?php esc_html_e( '90 - 100%', 'memory-health' ); ?></span><p><?php esc_html_e( 'Your site may become unstable.', 'memory-health' ); ?></p></li>
 						</ul>
 					</section>
@@ -246,6 +256,94 @@ class TWCMI_Admin_Page {
 					</section>
 				</aside>
 			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render navigation between the dashboard and threshold details.
+	 *
+	 * @param string $active Active tab.
+	 */
+	private static function render_tabs( $active ) {
+		$base = admin_url( 'admin.php?page=' . self::SLUG );
+		$tabs = array(
+			'dashboard'  => __( 'Dashboard', 'memory-health' ),
+			'thresholds' => __( 'Memory Thresholds', 'memory-health' ),
+		);
+		echo '<nav class="nav-tab-wrapper wmh-tabs" aria-label="' . esc_attr__( 'Site Memory Inspector views', 'memory-health' ) . '">';
+		foreach ( $tabs as $tab => $label ) {
+			$url = 'dashboard' === $tab ? $base : add_query_arg( 'tab', $tab, $base );
+			printf(
+				'<a href="%1$s" class="nav-tab%2$s"%3$s>%4$s</a>',
+				esc_url( $url ),
+				$active === $tab ? ' nav-tab-active' : '',
+				$active === $tab ? ' aria-current="page"' : '',
+				esc_html( $label )
+			);
+		}
+		echo '</nav>';
+	}
+
+	/**
+	 * Render the memory limits and status thresholds used by the dashboard.
+	 */
+	private static function render_thresholds_page() {
+		$memory      = TWCMI_Helper::get_memory_data();
+		$settings    = TWCMI::get_settings();
+		$wp_max      = defined( 'WP_MAX_MEMORY_LIMIT' ) ? WP_MAX_MEMORY_LIMIT : '';
+		$limit       = (int) $memory['limit_bytes'];
+		$thresholds  = array(
+			array( __( 'Warning', 'memory-health' ), TWCMI_Status::WARNING_THRESHOLD, 'warning' ),
+			array( __( 'Danger', 'memory-health' ), TWCMI_Status::DANGER_THRESHOLD, 'danger' ),
+			array( __( 'Critical', 'memory-health' ), TWCMI_Status::CRITICAL_THRESHOLD, 'critical' ),
+		);
+		?>
+		<div class="wrap site-memory-inspector-wrap">
+			<header class="wmh-header">
+				<div><h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1></div>
+			</header>
+			<?php self::render_tabs( 'thresholds' ); ?>
+			<section class="wmh-card wmh-thresholds">
+				<h2><?php esc_html_e( 'Memory Thresholds', 'memory-health' ); ?></h2>
+				<p><?php esc_html_e( 'These values describe the limits and status thresholds used by the dashboard. Memory usage and the PHP runtime limit can vary between requests.', 'memory-health' ); ?></p>
+				<div class="wmh-table-scroll">
+					<table class="widefat striped">
+						<thead><tr><th><?php esc_html_e( 'Setting', 'memory-health' ); ?></th><th><?php esc_html_e( 'Value', 'memory-health' ); ?></th><th><?php esc_html_e( 'Meaning', 'memory-health' ); ?></th></tr></thead>
+						<tbody>
+							<tr><td><code>WP_MEMORY_LIMIT</code></td><td><?php echo esc_html( defined( 'WP_MEMORY_LIMIT' ) ? (string) WP_MEMORY_LIMIT : __( 'Not defined', 'memory-health' ) ); ?></td><td><?php esc_html_e( 'WordPress default memory limit.', 'memory-health' ); ?></td></tr>
+							<tr><td><code>WP_MAX_MEMORY_LIMIT</code></td><td><?php echo esc_html( '' !== $wp_max ? (string) $wp_max : __( 'Not defined', 'memory-health' ) ); ?></td><td><?php esc_html_e( 'WordPress limit used when it raises memory for certain tasks.', 'memory-health' ); ?></td></tr>
+							<tr><td><code>PHP memory_limit</code></td><td><?php echo esc_html( false !== $memory['php_limit'] && '' !== $memory['php_limit'] ? $memory['php_limit'] : __( 'Unknown', 'memory-health' ) ); ?></td><td><?php esc_html_e( 'PHP memory limit for this request.', 'memory-health' ); ?></td></tr>
+							<tr><td><strong><?php esc_html_e( 'Limit used for status', 'memory-health' ); ?></strong></td><td><strong><?php echo esc_html( $limit > 0 ? $memory['limit'] : __( 'Unlimited or unknown', 'memory-health' ) ); ?></strong></td><td><?php esc_html_e( 'WordPress default limit, or the PHP limit when the WordPress limit is unavailable.', 'memory-health' ); ?></td></tr>
+						</tbody>
+					</table>
+				</div>
+				<h3><?php esc_html_e( 'Status thresholds in absolute values', 'memory-health' ); ?></h3>
+				<div class="wmh-table-scroll">
+					<table class="widefat striped wmh-threshold-table">
+						<thead><tr><th><?php esc_html_e( 'Level', 'memory-health' ); ?></th><th><?php esc_html_e( 'Percentage', 'memory-health' ); ?></th><th><?php esc_html_e( 'Approximate usage', 'memory-health' ); ?></th></tr></thead>
+						<tbody>
+							<?php foreach ( $thresholds as $threshold ) : ?>
+								<tr><td><strong class="wmh-threshold-<?php echo esc_attr( $threshold[2] ); ?>"><?php echo esc_html( $threshold[0] ); ?></strong></td><td><?php echo esc_html( $threshold[1] ); ?>%</td><td><?php echo esc_html( $limit > 0 ? TWCMI_Helper::format_bytes( $limit * $threshold[1] / 100 ) : __( 'Unavailable', 'memory-health' ) ); ?></td></tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				</div>
+				<p><?php
+				/* translators: %d: configured admin notice threshold percentage. */
+				echo esc_html( sprintf( __( 'Admin notices have a separate configurable trigger, currently %d%%.', 'memory-health' ), $settings['alert_threshold'] ) );
+				?> <?php echo esc_html( empty( $settings['enable_admin_alerts'] ) ? __( 'Admin notices are currently disabled.', 'memory-health' ) : '' ); ?></p>
+				<h3><?php esc_html_e( 'Assessment & Recommendations', 'memory-health' ); ?></h3>
+				<?php if ( $limit <= 0 ) : ?>
+					<p class="wmh-assessment wmh-assessment-warning"><?php esc_html_e( 'The limit used for status is unlimited or unknown, so percentage thresholds cannot be calculated.', 'memory-health' ); ?></p>
+				<?php elseif ( $limit < 128 * MB_IN_BYTES ) : ?>
+					<p class="wmh-assessment wmh-assessment-critical"><?php esc_html_e( 'The limit used for status is low. Consider at least 128 MB; larger or more demanding sites may need more. Check your hosting configuration before changing limits.', 'memory-health' ); ?></p>
+				<?php elseif ( $limit < 256 * MB_IN_BYTES ) : ?>
+					<p class="wmh-assessment wmh-assessment-warning"><?php esc_html_e( 'This limit may be sufficient for many sites, but demanding plugins or tasks may need more memory.', 'memory-health' ); ?></p>
+				<?php else : ?>
+					<p class="wmh-assessment wmh-assessment-healthy"><?php esc_html_e( 'The limit used for status provides a reasonable starting point for many sites. Monitor actual usage for demanding tasks.', 'memory-health' ); ?></p>
+				<?php endif; ?>
+			</section>
 		</div>
 		<?php
 	}

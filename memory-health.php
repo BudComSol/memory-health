@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TWCMI_VERSION', '1.0.0' );
+define( 'TWCMI_VERSION', '1.0.1' );
 define( 'TWCMI_FILE', __FILE__ );
 define( 'TWCMI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TWCMI_URL', plugin_dir_url( __FILE__ ) );

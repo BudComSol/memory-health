@@ -13,6 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Calculates memory health labels and messages.
  */
 class TWCMI_Status {
+	const WARNING_THRESHOLD  = 70;
+	const DANGER_THRESHOLD   = 85;
+	const CRITICAL_THRESHOLD = 90;
+
 	/**
 	 * Get status from memory percentage.
 	 *
@@ -22,7 +26,7 @@ class TWCMI_Status {
 	public static function get_status( $percentage ) {
 		$percentage = (float) $percentage;
 
-		if ( $percentage >= 90 ) {
+		if ( $percentage >= self::CRITICAL_THRESHOLD ) {
 			return array(
 				'key'     => 'critical',
 				'label'   => __( 'Critical', 'memory-health' ),
@@ -32,7 +36,17 @@ class TWCMI_Status {
 			);
 		}
 
-		if ( $percentage >= 70 ) {
+		if ( $percentage >= self::DANGER_THRESHOLD ) {
+			return array(
+				'key'     => 'danger',
+				'label'   => __( 'Danger', 'memory-health' ),
+				'color'   => '#D65A1E',
+				'message' => __( 'Memory usage is very high and may affect updates or plugins.', 'memory-health' ),
+				'title'   => __( 'Your memory usage is very high.', 'memory-health' ),
+			);
+		}
+
+		if ( $percentage >= self::WARNING_THRESHOLD ) {
 			return array(
 				'key'     => 'warning',
 				'label'   => __( 'Warning', 'memory-health' ),

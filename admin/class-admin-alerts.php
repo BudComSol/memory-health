@@ -69,7 +69,10 @@ class TWCMI_Admin_Alerts {
 		}
 
 		$memory        = TWCMI_Helper::get_memory_data();
-		$severity      = $memory['percentage'] >= 90 ? 'critical' : 'warning';
+		$severity      = $memory['status']['key'];
+		if ( 'healthy' === $severity ) {
+			$severity = 'warning';
+		}
 		$stroke_offset = 314 - ( 314 * (float) $memory['percentage_precise'] / 100 );
 		?>
 		<div class="notice wmh-alert-notice wmh-alert-<?php echo esc_attr( $severity ); ?>" data-wmh-alert>
