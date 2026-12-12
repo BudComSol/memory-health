@@ -1,0 +1,89 @@
+=== Site Memory Inspector ===
+
+Contributors: SnappaGuy
+
+Tags: memory, memory usage, memory limit, memory health, memory inspector, ram
+
+Requires at least: 6.0
+Tested up to: 7.1.5
+Requires PHP: 7.4+
+Stable tag: 1.0.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+
+== Description ==
+
+Monitor your WordPress memory usage with a clean, lightweight dashboard.
+
+Site Memory Inspector helps you monitor your website memory usage in real time.
+
+Site Memory Inspector is designed to stay lightweight and fast.
+
+No telemetry, tracking, external API requests, heavy JavaScript frameworks, or scheduled background tasks.
+
+Site Memory Inspector works immediately after activation with no complicated setup required.
+
+
+Features:
+
+* Real-time memory usage dashboard.
+* Health status indicators.
+* Live admin bar memory indicator. 
+
+* Dashboard widget.
+* Copy server report.                                        
+* Admin memory threshold alerts.
+* Lightweight and fast.                               
+
+
+
+== Why Use Site Memory Inspector? ==
+
+High memory usage can cause:
+
+* Failed plugin updates.
+* Slow admin pages.
+* Backup failures.
+* WooCommerce instability.
+* White screen errors.
+
+Site Memory Inspector helps you quickly understand whether your site memory usage is healthy.
+
+Built for WordPress users who want a simple, modern, and lightweight way to monitor memory health.
+
+
+== Installation ==
+
+1. Upload the `memory-health` folder to `/wp-content/plugins/`.
+2. Activate Site Memory Inspector from the Plugins screen.
+3. Open Site Memory Inspector in the WordPress admin sidebar.
+
+
+== Frequently Asked Questions ==
+
+Q1 - Does Site Memory Inspector track data?
+
+A1 - No, Site Memory Inspector does not send telemetry, tracking data, or external API requests.
+
+Q2 - Does Site Memory Inspector store historical memory data?
+
+A2 - No, current versions focus on current memory usage, peak usage, health status, server information, and a copyable report.
+
+Q3 - Who can view Site Memory Inspector?
+
+A3 - Administrators with the `manage_options` capability can access Site Memory Inspector.
+
+
+== Screenshots ==
+
+1. Main Dashboard.
+2. Admin Bar Indicator.
+3. Settings & Notifications.
+4. Dashboard Widget.
+
+== Changelog ==
+
+= = 1.0.1 = Edit readme.txt, include missing images.
+
+= = 1.0.0 = Initial release.
