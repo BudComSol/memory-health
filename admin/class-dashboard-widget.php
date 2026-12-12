@@ -72,8 +72,14 @@ class TWCMI_Dashboard_Widget {
 					<span class="dashicons dashicons-heart"></span>
 				</div>
 				<div>
-					<strong><?php echo esc_html( sprintf( __( '%1$s / %2$s', 'memory-health' ), $memory['current'], $memory['limit'] ) ); ?></strong>
-					<span><?php echo esc_html( sprintf( __( '%d%% Used', 'memory-health' ), $memory['percentage'] ) ); ?></span>
+					<strong><?php
+					/* translators: 1: current memory usage, 2: memory limit. */
+					echo esc_html( sprintf( __( '%1$s / %2$s', 'memory-health' ), $memory['current'], $memory['limit'] ) );
+					?></strong>
+					<span><?php
+					/* translators: %d: percentage of memory used. */
+					echo esc_html( sprintf( __( '%d%% Used', 'memory-health' ), $memory['percentage'] ) );
+					?></span>
 					<em class="wmh-pill wmh-status-<?php echo esc_attr( $status['key'] ); ?>"><?php echo esc_html( $status['label'] ); ?></em>
 				</div>
 			</div>

@@ -106,14 +106,23 @@ class TWCMI_Admin_Page {
 						<h2 id="wmh-memory-title"><?php esc_html_e( 'Memory Usage', 'memory-health' ); ?></h2>
 						<div class="wmh-memory-grid">
 							<div class="wmh-gauge" style="--wmh-status-color: <?php echo esc_attr( $status['color'] ); ?>;">
-								<svg viewBox="0 0 120 120" role="img" aria-label="<?php echo esc_attr( sprintf( __( '%1$s of %2$s used', 'memory-health' ), $memory['current'], $memory['limit'] ) ); ?>">
+								<svg viewBox="0 0 120 120" role="img" aria-label="<?php
+								/* translators: 1: current memory usage, 2: memory limit. */
+								echo esc_attr( sprintf( __( '%1$s of %2$s used', 'memory-health' ), $memory['current'], $memory['limit'] ) );
+								?>">
 									<circle class="wmh-gauge-track" cx="60" cy="60" r="50"></circle>
 									<circle class="wmh-gauge-progress" cx="60" cy="60" r="50" stroke-dasharray="<?php echo esc_attr( $circumference ); ?>" stroke-dashoffset="<?php echo esc_attr( $stroke_offset ); ?>"></circle>
 								</svg>
 								<div class="wmh-gauge-text">
 									<strong><?php echo esc_html( $memory['current'] ); ?></strong>
-									<span><?php echo esc_html( sprintf( __( 'of %s', 'memory-health' ), $memory['limit'] ) ); ?></span>
-									<b><?php echo esc_html( sprintf( __( '%d%% Used', 'memory-health' ), $memory['percentage'] ) ); ?></b>
+									<span><?php
+									/* translators: %s: memory limit. */
+									echo esc_html( sprintf( __( 'of %s', 'memory-health' ), $memory['limit'] ) );
+									?></span>
+									<b><?php
+									/* translators: %d: percentage of memory used. */
+									echo esc_html( sprintf( __( '%d%% Used', 'memory-health' ), $memory['percentage'] ) );
+									?></b>
 								</div>
 							</div>
 
@@ -183,7 +192,10 @@ class TWCMI_Admin_Page {
 								<select name="<?php echo esc_attr( TWCMI_OPTION ); ?>[refresh_interval]">
 									<?php foreach ( array( 30, 60, 120 ) as $interval ) : ?>
 										<option value="<?php echo esc_attr( $interval ); ?>" <?php selected( (int) $settings['refresh_interval'], $interval ); ?>>
-											<?php echo esc_html( sprintf( __( '%d seconds', 'memory-health' ), $interval ) ); ?>
+											<?php
+											/* translators: %d: refresh interval in seconds. */
+											echo esc_html( sprintf( __( '%d seconds', 'memory-health' ), $interval ) );
+											?>
 										</option>
 									<?php endforeach; ?>
 								</select>
@@ -196,11 +208,14 @@ class TWCMI_Admin_Page {
 									<?php foreach ( array( 70, 80, 90 ) as $threshold ) : ?>
 										<option value="<?php echo esc_attr( $threshold ); ?>" <?php selected( (int) $settings['alert_threshold'], $threshold ); ?>>
 											<?php
-											echo esc_html(
-												90 === $threshold
-													? sprintf( __( '%d%% (Recommended)', 'memory-health' ), $threshold )
-													: sprintf( __( '%d%%', 'memory-health' ), $threshold )
-											);
+											if ( 90 === $threshold ) {
+												/* translators: %d: recommended memory usage alert threshold percentage. */
+												$threshold_label = sprintf( __( '%d%% (Recommended)', 'memory-health' ), $threshold );
+											} else {
+												/* translators: %d: memory usage alert threshold percentage. */
+												$threshold_label = sprintf( __( '%d%%', 'memory-health' ), $threshold );
+											}
+											echo esc_html( $threshold_label );
 											?>
 										</option>
 									<?php endforeach; ?>
