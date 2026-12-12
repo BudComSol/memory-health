@@ -458,7 +458,7 @@ class TWCMI_Admin_Page {
 						</tbody>
 					</table>
 				</div>
-				<h3><?php esc_html_e( 'Status thresholds in absolute values', 'memory-health' ); ?></h3>
+				<h3><?php esc_html_e( 'Status Thresholds Absolute Values', 'memory-health' ); ?></h3>
 				<div class="wmh-table-scroll">
 					<table class="widefat striped wmh-threshold-table">
 						<thead><tr><th><?php esc_html_e( 'Level', 'memory-health' ); ?></th><th><?php esc_html_e( 'Percentage', 'memory-health' ); ?></th><th><?php esc_html_e( 'Approximate usage', 'memory-health' ); ?></th></tr></thead>
