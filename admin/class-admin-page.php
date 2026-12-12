@@ -32,7 +32,7 @@ class TWCMI_Admin_Page {
 	public static function register_menu() {
 		add_menu_page(
 			__( 'Site Memory Inspector', 'memory-health' ),
-			__( 'Site Memory Inspector', 'memory-health' ),
+			__( 'SMI', 'memory-health' ),
 			'manage_options',
 			self::SLUG,
 			array( __CLASS__, 'render_page' ),
