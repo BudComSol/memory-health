@@ -102,6 +102,12 @@
 	color: #b42318;
 }
 
+.wmh-threshold-warning,
+.wmh-threshold-danger,
+.wmh-threshold-critical {
+	font-weight: 700;
+}
+
 .wmh-assessment {
 	border-left: 4px solid;
 	border-radius: 4px;
