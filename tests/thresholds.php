@@ -20,6 +20,7 @@ function esc_url( $url ) { return esc_html( $url ); }
 function admin_url( $path ) { return 'https://example.test/wp-admin/' . $path; }
 function add_query_arg( $key, $value, $url ) { return $url . '&' . $key . '=' . $value; }
 function number_format_i18n( $number, $decimals = 0 ) { return number_format( $number, $decimals ); }
+function size_format( $bytes, $decimals = 0 ) { return number_format( $bytes / MB_IN_BYTES, $decimals ) . ' MB'; }
 function current_user_can( $capability ) { return 'manage_options' === $capability; }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $value ) ); }
 function wp_unslash( $value ) { return $value; }
@@ -63,5 +64,20 @@ if ( isset( $argv[1] ) && 'unlimited' === $argv[1] ) {
 	check( false !== strpos( $html, '36.00 MB' ), 'Critical threshold value is incorrect' );
 	check( false !== strpos( $html, 'The limit used for status is low' ), 'Low-limit assessment missing' );
 }
+
+ini_set( 'max_execution_time', '0' );
+$_GET['tab'] = 'diagnose';
+ob_start();
+TWCMI_Admin_Page::render_page();
+$html = ob_get_clean();
+check( false !== strpos( $html, 'tab=diagnose" class="nav-tab nav-tab-active" aria-current="page"' ), 'Diagnose tab not active' );
+check( false !== strpos( $html, '<code>memory_get_usage(true)</code>' ), 'Allocated memory diagnostic missing' );
+check( false !== strpos( $html, '<code>WP_MEMORY_LIMIT</code></th><td>' . WP_MEMORY_LIMIT . '</td>' ), 'WordPress memory limit missing' );
+check( false !== strpos( $html, '<code>PHP SAPI</code></th><td>' . PHP_SAPI . '</td>' ), 'PHP SAPI missing' );
+check( false !== strpos( $html, '<code>max_execution_time</code></th><td>0s</td>' ), 'Zero execution time should not be unavailable' );
+if ( ! function_exists( 'opcache_get_status' ) || false === opcache_get_status( false ) ) {
+	check( false !== strpos( $html, '<code>opcache memory_used</code></th><td>Unavailable</td>' ), 'Unavailable OPcache statistics should not appear as zero' );
+}
+check( false === strpos( $html, '<code>gc_collect_cycles()</code>' ), 'Read-only diagnostics must not force garbage collection' );
 
 echo "Threshold checks passed.\n";

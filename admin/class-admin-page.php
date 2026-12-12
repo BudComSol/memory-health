@@ -81,6 +81,10 @@ class TWCMI_Admin_Page {
 			self::render_thresholds_page();
 			return;
 		}
+		if ( 'diagnose' === $tab ) {
+			self::render_diagnose_page();
+			return;
+		}
 
 		$settings       = TWCMI::get_settings();
 		$memory         = TWCMI_Helper::get_memory_data();
@@ -261,7 +265,7 @@ class TWCMI_Admin_Page {
 	}
 
 	/**
-	 * Render navigation between the dashboard and threshold details.
+	 * Render navigation between the plugin views.
 	 *
 	 * @param string $active Active tab.
 	 */
@@ -270,6 +274,7 @@ class TWCMI_Admin_Page {
 		$tabs = array(
 			'dashboard'  => __( 'Dashboard', 'memory-health' ),
 			'thresholds' => __( 'Memory Thresholds', 'memory-health' ),
+			'diagnose'   => __( 'Diagnose', 'memory-health' ),
 		);
 		echo '<nav class="nav-tab-wrapper wmh-tabs" aria-label="' . esc_attr__( 'Site Memory Inspector views', 'memory-health' ) . '">';
 		foreach ( $tabs as $tab => $label ) {
@@ -283,6 +288,90 @@ class TWCMI_Admin_Page {
 			);
 		}
 		echo '</nav>';
+	}
+
+	/**
+	 * Render a read-only snapshot of PHP diagnostics for this request.
+	 */
+	private static function render_diagnose_page() {
+		$unavailable = __( 'Unavailable', 'memory-health' );
+		$on          = __( 'On', 'memory-health' );
+		$off         = __( 'Off', 'memory-health' );
+		$ini_value   = static function ( $name, $suffix = '' ) use ( $unavailable ) {
+			$value = ini_get( $name );
+			return false === $value || '' === $value ? $unavailable : $value . $suffix;
+		};
+		$ini_switch  = static function ( $name ) use ( $unavailable, $on, $off ) {
+			$value = ini_get( $name );
+			if ( false === $value ) {
+				return $unavailable;
+			}
+			return in_array( strtolower( trim( $value ) ), array( '', '0', 'off', 'false', 'no', 'none' ), true ) ? $off : $on;
+		};
+		$rows = array(
+			array( 'memory_limit', $ini_value( 'memory_limit' ), __( 'PHP memory limit for this request.', 'memory-health' ) ),
+			array( 'memory_get_usage(true)', function_exists( 'memory_get_usage' ) ? size_format( memory_get_usage( true ), 1 ) : $unavailable, __( 'Currently allocated to PHP.', 'memory-health' ) ),
+			array( 'memory_get_peak_usage(true)', function_exists( 'memory_get_peak_usage' ) ? size_format( memory_get_peak_usage( true ), 1 ) : $unavailable, __( 'Peak allocated to PHP.', 'memory-health' ) ),
+			array( 'memory_get_peak_usage(false)', function_exists( 'memory_get_peak_usage' ) ? size_format( memory_get_peak_usage( false ), 1 ) : $unavailable, __( 'Peak actually used by PHP.', 'memory-health' ) ),
+			array( 'WP_MEMORY_LIMIT', defined( 'WP_MEMORY_LIMIT' ) ? (string) WP_MEMORY_LIMIT : $unavailable, __( 'WordPress default memory limit.', 'memory-health' ) ),
+			array( 'WP_MAX_MEMORY_LIMIT', defined( 'WP_MAX_MEMORY_LIMIT' ) ? (string) WP_MAX_MEMORY_LIMIT : $unavailable, __( 'WordPress limit used when it raises memory for certain tasks.', 'memory-health' ) ),
+			array( 'opcache.enable', $ini_switch( 'opcache.enable' ), '' ),
+			array( 'opcache.enable_cli', $ini_switch( 'opcache.enable_cli' ), '' ),
+			array( 'opcache.memory_consumption', $ini_value( 'opcache.memory_consumption', ' MB' ), __( 'Configured shared memory.', 'memory-health' ) ),
+			array( 'opcache.interned_strings_buffer', $ini_value( 'opcache.interned_strings_buffer', ' MB' ), __( 'Interned strings buffer.', 'memory-health' ) ),
+			array( 'opcache.max_accelerated_files', $ini_value( 'opcache.max_accelerated_files' ), __( 'Maximum cached files.', 'memory-health' ) ),
+			array( 'opcache.save_comments', $ini_switch( 'opcache.save_comments' ), '' ),
+		);
+
+		$opcache = function_exists( 'opcache_get_status' ) ? opcache_get_status( false ) : false;
+		$cached  = is_array( $opcache ) && isset( $opcache['opcache_statistics']['num_cached_scripts'] ) ? $opcache['opcache_statistics']['num_cached_scripts'] : $unavailable;
+		$used    = is_array( $opcache ) && isset( $opcache['memory_usage']['used_memory'] ) ? size_format( $opcache['memory_usage']['used_memory'], 1 ) : $unavailable;
+		$rate    = is_array( $opcache ) && isset( $opcache['opcache_statistics']['opcache_hit_rate'] ) ? number_format_i18n( $opcache['opcache_statistics']['opcache_hit_rate'], 2 ) . '%' : $unavailable;
+		$rows[]  = array( 'opcache cached_scripts', $cached, __( 'Currently cached scripts.', 'memory-health' ) );
+		$rows[]  = array( 'opcache memory_used', $used, __( 'Shared cache memory in use.', 'memory-health' ) );
+		$rows[]  = array( 'opcache hit_rate', $rate, '' );
+		$rows[]  = array( 'zend.enable_gc', $ini_switch( 'zend.enable_gc' ), __( 'Cyclic garbage collector setting.', 'memory-health' ) );
+		$rows[]  = array( 'gc_enabled()', function_exists( 'gc_enabled' ) ? ( gc_enabled() ? $on : $off ) : $unavailable, __( 'Garbage collector state for this request.', 'memory-health' ) );
+
+		foreach ( array( 'xdebug', 'blackfire', 'newrelic', 'tideways', 'datadog' ) as $extension ) {
+			$rows[] = array( $extension, extension_loaded( $extension ) ? __( 'Loaded', 'memory-health' ) : __( 'Not loaded', 'memory-health' ), '' );
+		}
+
+		$rows[] = array( __( 'Loaded extensions', 'memory-health' ), count( get_loaded_extensions() ), '' );
+		$rows[] = array( __( 'PHP Version', 'memory-health' ), PHP_VERSION, '' );
+		$rows[] = array( __( 'PHP SAPI', 'memory-health' ), PHP_SAPI, __( 'PHP interface serving this request.', 'memory-health' ) );
+		$rows[] = array( 'realpath_cache_size', $ini_value( 'realpath_cache_size' ), __( 'File path cache size.', 'memory-health' ) );
+		$rows[] = array( 'realpath_cache_ttl', $ini_value( 'realpath_cache_ttl', 's' ), __( 'File path cache lifetime.', 'memory-health' ) );
+		$rows[] = array( 'max_execution_time', $ini_value( 'max_execution_time', 's' ), '' );
+		$rows[] = array( 'display_errors', $ini_switch( 'display_errors' ), __( 'Errors should not be displayed on production sites.', 'memory-health' ) );
+		$rows[] = array( 'log_errors', $ini_switch( 'log_errors' ), '' );
+		$rows[] = array( 'PHP_INT_SIZE', sprintf(
+			/* translators: %d: size of a PHP integer in bytes. */
+			__( '%d bytes', 'memory-health' ),
+			PHP_INT_SIZE
+		), '' );
+		?>
+		<div class="wrap site-memory-inspector-wrap">
+			<header class="wmh-header">
+				<div><h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1></div>
+			</header>
+			<?php self::render_tabs( 'diagnose' ); ?>
+			<section class="wmh-card">
+				<h2><?php esc_html_e( 'Diagnose', 'memory-health' ); ?></h2>
+				<p><?php esc_html_e( 'This snapshot describes the current admin request. Memory usage and runtime settings may differ for other requests; OPcache statistics may be unavailable or shared between requests.', 'memory-health' ); ?></p>
+				<div class="wmh-table-scroll">
+					<table class="widefat striped">
+						<thead><tr><th scope="col"><?php esc_html_e( 'Setting', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Value', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Note', 'memory-health' ); ?></th></tr></thead>
+						<tbody>
+							<?php foreach ( $rows as $row ) : ?>
+								<tr><th scope="row"><code><?php echo esc_html( $row[0] ); ?></code></th><td><?php echo esc_html( $row[1] ); ?></td><td><?php echo esc_html( $row[2] ); ?></td></tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				</div>
+			</section>
+		</div>
+		<?php
 	}
 
 	/**
