@@ -97,7 +97,10 @@ class TWCMI_Admin_Alerts {
 				</div>
 			</div>
 			<div class="wmh-alert-meter" style="--wmh-alert-offset: <?php echo esc_attr( $stroke_offset ); ?>;">
-				<svg viewBox="0 0 120 120" role="img" aria-label="<?php echo esc_attr( sprintf( __( '%d%% memory used', 'memory-health' ), $memory['percentage'] ) ); ?>">
+				<svg viewBox="0 0 120 120" role="img" aria-label="<?php
+				/* translators: %d: percentage of memory used. */
+				echo esc_attr( sprintf( __( '%d%% memory used', 'memory-health' ), $memory['percentage'] ) );
+				?>">
 					<circle class="wmh-alert-meter-track" cx="60" cy="60" r="50"></circle>
 					<circle class="wmh-alert-meter-progress" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="<?php echo esc_attr( $stroke_offset ); ?>"></circle>
 				</svg>

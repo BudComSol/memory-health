@@ -11,7 +11,5 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 delete_option( 'twcmi_settings' );
 
-global $wpdb;
-
-$wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'twcmi_alert_dismiss_until' ) );
-$wpdb->delete( $wpdb->usermeta, array( 'meta_key' => 'twcmi_alert_disabled' ) );
+delete_metadata( 'user', 0, 'twcmi_alert_dismiss_until', '', true );
+delete_metadata( 'user', 0, 'twcmi_alert_disabled', '', true );
