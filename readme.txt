@@ -84,11 +84,11 @@ A4 - Dashboard status levels begin at 70% (warning), 85% (danger), and 90% (crit
 
 Q5 - What does the Diagnose tab measure?
 
-A5 - It shows a snapshot of the current admin request and available PHP runtime settings. Other requests may use different amounts of memory or different settings. OPcache statistics may be unavailable or shared between requests.
+A5 - It shows a snapshot of the current admin request and available PHP runtime settings. The OPcache health summary shows shared PHP code-cache memory, not request memory. It flags at most 10% free memory as nearing capacity, and reports a full cache when OPcache says it is full or no memory remains. A full cache can also be caused by exhausted cache keys. Statistics may be unavailable or shared between sites and requests.
 
 Q6 - What does the Autoloaded Options tab show?
 
-A6 - It shows the total stored size and the 10 largest autoloaded option values for the current site, without displaying the values. Stored size is not the same as PHP memory usage. Option names do not reliably identify their owner; consult the relevant plugin or theme author before changing or deleting options. The full analysis runs only when this tab is opened; the Support Report tab separately queries the total. These queries can take longer on large databases.
+A6 - It shows the total stored size and the 10 largest autoloaded option values for the current site, without displaying the values. On multisite, network-level options and other sites are excluded. Stored size is not the same as PHP memory usage. Option names do not reliably identify their owner; consult the relevant plugin or theme author before changing or deleting options. The full analysis runs only when this tab is opened; the Support Report tab separately queries the total. These queries can take longer on large databases.
 
 Q7 - What does the support report include?
 
