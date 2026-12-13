@@ -49,6 +49,8 @@ The dashboard shows current usage, peak usage, the WordPress memory limit, and t
 - Session or daily notice dismissal
 - Automatic dashboard refresh at 30, 60, or 120-second intervals
 
+The Plugins page includes a review request. Dismissing it hides it for the current page view; choose **I've already reviewed it** to stop showing it for your account. The plugin cannot verify reviews on WordPress.org.
+
 ### Diagnose without changing anything
 
 Memory Health's diagnostic views are read-only snapshots. It does not modify PHP settings, clear caches, delete options, or rewrite configuration files.
