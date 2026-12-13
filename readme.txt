@@ -1,6 +1,6 @@
 === Memory Health ===
 
-Contributors: BudComSol
+Contributors: BudComSol, SnappaGuy
 Tags: memory, memory usage, memory limit, memory health, memory inspector
 Requires at least: 6.0
 Tested up to: 7.2
