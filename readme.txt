@@ -30,6 +30,7 @@ Features:
 * Health status indicators.
 * Memory thresholds, limits, and recommendations.
 * Read-only PHP memory, OPcache, garbage collection, and extension diagnostics.
+* On-demand analysis of the stored size of autoloaded options.
 * Live admin bar memory indicator. 
 
 * Dashboard widget.
@@ -82,6 +83,10 @@ A4 - Dashboard status levels begin at 70% (warning), 85% (danger), and 90% (crit
 Q5 - What does the Diagnose tab measure?
 
 A5 - It shows a snapshot of the current admin request and available PHP runtime settings. Other requests may use different amounts of memory or different settings. OPcache statistics may be unavailable or shared between requests.
+
+Q6 - What does the Autoloaded Options tab show?
+
+A6 - It shows the total stored size and the 10 largest autoloaded option values for the current site, without displaying the values. Stored size is not the same as PHP memory usage. Option names do not reliably identify their owner; consult the relevant plugin or theme author before changing or deleting options. The analysis runs only when this tab is opened and can take longer on large databases.
 
 
 == Screenshots ==
