@@ -27,7 +27,6 @@ define( 'TWCMI_OPTION', 'twcmi_settings' );
 require_once TWCMI_DIR . 'includes/class-health-status.php';
 require_once TWCMI_DIR . 'includes/class-memory-helper.php';
 require_once TWCMI_DIR . 'includes/class-report-generator.php';
-require_once TWCMI_DIR . 'includes/class-plugin-profiler.php';
 require_once TWCMI_DIR . 'admin/class-admin-page.php';
 require_once TWCMI_DIR . 'admin/class-dashboard-widget.php';
 require_once TWCMI_DIR . 'admin/class-admin-bar.php';
@@ -49,7 +48,6 @@ final class TWCMI {
 		TWCMI_Dashboard_Widget::init();
 		TWCMI_Footer_Display::init();
 		TWCMI_Admin_Alerts::init();
-		TWCMI_Plugin_Profiler::init();
 	}
 
 	/**
