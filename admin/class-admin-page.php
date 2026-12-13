@@ -136,6 +136,10 @@ class TWCMI_Admin_Page {
 			self::render_diagnose_page();
 			return;
 		}
+		if ( 'autoload' === $tab ) {
+			self::render_autoload_page();
+			return;
+		}
 
 		$settings       = TWCMI::get_settings();
 		$memory         = TWCMI_Helper::get_memory_data();
@@ -326,6 +330,7 @@ class TWCMI_Admin_Page {
 			'dashboard'  => __( 'Dashboard', 'memory-health' ),
 			'thresholds' => __( 'Memory Thresholds', 'memory-health' ),
 			'diagnose'   => __( 'Diagnose', 'memory-health' ),
+			'autoload'   => __( 'Autoloaded Options', 'memory-health' ),
 		);
 		echo '<nav class="nav-tab-wrapper wmh-tabs" aria-label="' . esc_attr__( 'Site Memory Inspector views', 'memory-health' ) . '">';
 		foreach ( $tabs as $tab => $label ) {
@@ -339,6 +344,87 @@ class TWCMI_Admin_Page {
 			);
 		}
 		echo '</nav>';
+	}
+
+	/**
+	 * Render stored sizes of autoloaded options for the current site.
+	 */
+	private static function render_autoload_page() {
+		global $wpdb;
+
+		$autoload_values = function_exists( 'wp_autoload_values_to_autoload' ) ? wp_autoload_values_to_autoload() : array( 'yes' );
+		$summary         = array( 'option_count' => 0, 'total_bytes' => 0 );
+		$options         = array();
+		$error           = false;
+
+		if ( ! empty( $autoload_values ) ) {
+			$placeholders = implode( ', ', array_fill( 0, count( $autoload_values ), '%s' ) );
+			// The table name comes from WordPress; all autoload values are prepared.
+			$summary_query = $wpdb->prepare(
+				"SELECT COUNT(*) AS option_count, COALESCE(SUM(OCTET_LENGTH(option_value)), 0) AS total_bytes FROM {$wpdb->options} WHERE autoload IN ($placeholders)",
+				$autoload_values
+			);
+			$summary = $wpdb->get_row( $summary_query, ARRAY_A );
+			$error   = ! empty( $wpdb->last_error ) || ! is_array( $summary );
+
+			if ( ! $error ) {
+				$options_query = $wpdb->prepare(
+					"SELECT option_name, OCTET_LENGTH(option_value) AS size_bytes FROM {$wpdb->options} WHERE autoload IN ($placeholders) ORDER BY size_bytes DESC, option_name ASC LIMIT 10",
+					$autoload_values
+				);
+				$options = $wpdb->get_results( $options_query, ARRAY_A );
+				$error   = ! empty( $wpdb->last_error ) || ! is_array( $options );
+			}
+		}
+		?>
+		<div class="wrap site-memory-inspector-wrap">
+			<header class="wmh-header">
+				<div><h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1></div>
+			</header>
+			<?php self::render_tabs( 'autoload' ); ?>
+			<section class="wmh-card">
+				<h2><?php esc_html_e( 'Autoloaded Options', 'memory-health' ); ?></h2>
+				<p><?php esc_html_e( 'Autoloaded options are normally loaded together by WordPress. These are stored database value sizes, not PHP memory usage; caching and serialization can affect actual memory use.', 'memory-health' ); ?></p>
+				<p><?php esc_html_e( 'Option values are not displayed. Names do not reliably identify their owner; check with the relevant plugin or theme author before changing or deleting an option.', 'memory-health' ); ?></p>
+				<?php if ( $error ) : ?>
+					<p class="notice notice-error inline"><?php esc_html_e( 'Could not load autoloaded options. Check the database connection and try again.', 'memory-health' ); ?></p>
+				<?php else : ?>
+					<p>
+						<strong><?php esc_html_e( 'Total stored size:', 'memory-health' ); ?></strong>
+						<?php echo esc_html( self::format_autoload_size( $summary['total_bytes'] ) ); ?>
+						&middot;
+						<strong><?php esc_html_e( 'Options:', 'memory-health' ); ?></strong>
+						<?php echo esc_html( number_format_i18n( (int) $summary['option_count'] ) ); ?>
+					</p>
+					<h3><?php esc_html_e( 'Largest autoloaded options', 'memory-health' ); ?></h3>
+					<?php if ( empty( $options ) ) : ?>
+						<p><?php esc_html_e( 'No autoloaded options found.', 'memory-health' ); ?></p>
+					<?php else : ?>
+						<div class="wmh-table-scroll">
+							<table class="widefat striped">
+								<thead><tr><th scope="col"><?php esc_html_e( 'Option name', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Stored size', 'memory-health' ); ?></th></tr></thead>
+								<tbody>
+									<?php foreach ( $options as $option ) : ?>
+										<tr><td><code><?php echo esc_html( $option['option_name'] ); ?></code></td><td><?php echo esc_html( self::format_autoload_size( $option['size_bytes'] ) ); ?></td></tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
+						</div>
+					<?php endif; ?>
+				<?php endif; ?>
+			</section>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Format a stored option size, including zero bytes.
+	 *
+	 * @param int|string $bytes Size in bytes.
+	 * @return string
+	 */
+	private static function format_autoload_size( $bytes ) {
+		return (int) $bytes > 0 ? size_format( (int) $bytes, 2 ) : __( '0 B', 'memory-health' );
 	}
 
 	/**
