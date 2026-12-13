@@ -24,20 +24,24 @@ class TWCMI_Admin_Page {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
-		add_action( 'admin_init', array( __CLASS__, 'handle_review_banner_dismissal' ) );
+		add_action( 'admin_post_twcmi_reviewed', array( __CLASS__, 'handle_review_confirmation' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'render_review_banner' ) );
 	}
 
 	/**
-	 * Persist dismissal of the plugin review banner.
+	 * Record that the current user has reviewed the plugin.
 	 */
-	public static function handle_review_banner_dismissal() {
-		if ( empty( $_GET['twcmi_dismiss_review'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			return;
+	public static function handle_review_confirmation() {
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'memory-health' ) );
 		}
 
-		check_admin_referer( 'twcmi_dismiss_review' );
-		update_user_meta( get_current_user_id(), 'twcmi_review_banner_dismissed', 1 );
+		check_admin_referer( 'twcmi_reviewed' );
+		$user_id = get_current_user_id();
+		update_user_meta( $user_id, 'twcmi_review_confirmed', 1 );
+		if ( ! get_user_meta( $user_id, 'twcmi_review_confirmed', true ) ) {
+			wp_die( esc_html__( 'Could not save your review confirmation. Please try again.', 'memory-health' ) );
+		}
 		wp_safe_redirect( admin_url( 'plugins.php' ) );
 		exit;
 	}
@@ -55,24 +59,22 @@ class TWCMI_Admin_Page {
 			return;
 		}
 
-		if ( get_user_meta( get_current_user_id(), 'twcmi_review_banner_dismissed', true ) ) {
+		if ( get_user_meta( get_current_user_id(), 'twcmi_review_confirmed', true ) ) {
 			return;
 		}
 
-		$dismiss_url = wp_nonce_url(
-			add_query_arg( 'twcmi_dismiss_review', '1', admin_url( 'plugins.php' ) ),
-			'twcmi_dismiss_review'
-		);
 		?>
-		<div class="notice notice-info wmh-review-banner">
-			<a class="wmh-review-banner-close" href="<?php echo esc_url( $dismiss_url ); ?>" aria-label="<?php esc_attr_e( 'Dismiss review request', 'memory-health' ); ?>">
-				<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
-			</a>
+		<div class="notice notice-info is-dismissible wmh-review-banner">
 			<p>
 				<?php esc_html_e( 'If you like our plugin, we would be grateful if you awarded it', 'memory-health' ); ?>
 				<a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/memory-health/reviews/?rate=5#new-post' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '5 stars', 'memory-health' ); ?></a>.
 				<?php esc_html_e( 'It really helps our exposure.', 'memory-health' ); ?>
 			</p>
+			<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+				<input type="hidden" name="action" value="twcmi_reviewed">
+				<?php wp_nonce_field( 'twcmi_reviewed' ); ?>
+				<p><button type="submit" class="button-link"><?php esc_html_e( "I've already reviewed it", 'memory-health' ); ?></button></p>
+			</form>
 		</div>
 		<?php
 	}

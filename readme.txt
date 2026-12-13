@@ -94,6 +94,10 @@ Q7 - What does the support report include?
 
 A7 - It includes server and memory details, external object cache status, and the total stored size of autoloaded options. It does not include option names or values. The server IP is included only if enabled in settings. Review the report before sharing it.
 
+Q8 - How do I hide the review request?
+
+A8 - Dismiss it for the current page view, or select "I've already reviewed it" to hide it for your account. The plugin cannot verify WordPress.org reviews.
+
 
 == Screenshots ==
 

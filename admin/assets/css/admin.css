@@ -34,19 +34,6 @@
 	margin: 12px 0;
 }
 
-.wmh-review-banner-close {
-	align-items: center;
-	color: #787c82;
-	display: flex;
-	height: 32px;
-	justify-content: center;
-	position: absolute;
-	right: 4px;
-	text-decoration: none;
-	top: 4px;
-	width: 32px;
-}
-
 .wmh-layout {
 	display: grid;
 	gap: 24px;
