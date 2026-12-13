@@ -61,6 +61,8 @@ Built for WordPress users who want a simple, modern, and lightweight way to moni
 2. Activate Site Memory Inspector from the Plugins screen.
 3. Open Site Memory Inspector in the WordPress admin sidebar.
 
+When installing from a repository archive, rename the extracted folder to `memory-health` before uploading or running Plugin Check. The plugin's text domain is `memory-health`.
+
 
 == Frequently Asked Questions ==
 

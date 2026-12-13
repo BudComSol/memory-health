@@ -26,7 +26,9 @@ class TWCMI_Autoload_Options {
 		}
 
 		$placeholders = implode( ', ', array_fill( 0, count( $values ), '%s' ) );
-		// The table name comes from WordPress; all autoload values are prepared.
+		// Placeholders are generated from the value count; values are passed to prepare.
+		// Results are intentionally uncached to provide a current on-demand snapshot.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$query   = $wpdb->prepare(
 			"SELECT COUNT(*) AS option_count, COALESCE(SUM(OCTET_LENGTH(option_value)), 0) AS total_bytes FROM {$wpdb->options} WHERE autoload IN ($placeholders)",
 			$values
@@ -48,6 +50,7 @@ class TWCMI_Autoload_Options {
 				return false;
 			}
 		}
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return $data;
 	}
 
