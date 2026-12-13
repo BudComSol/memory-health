@@ -29,12 +29,12 @@ Features:
 * Real-time memory usage dashboard.
 * Health status indicators.
 * Memory thresholds, limits, and recommendations.
-* Read-only PHP memory, OPcache, garbage collection, and extension diagnostics.
+* Read-only PHP memory, object cache, OPcache, garbage collection, and extension diagnostics.
 * On-demand analysis of the stored size of autoloaded options.
 * Live admin bar memory indicator. 
 
 * Dashboard widget.
-* Copy server report.                                        
+* Review and copy a server report with autoloaded option size and object cache status.
 * Admin memory threshold alerts.
 * Lightweight and fast.                               
 
@@ -86,7 +86,11 @@ A5 - It shows a snapshot of the current admin request and available PHP runtime 
 
 Q6 - What does the Autoloaded Options tab show?
 
-A6 - It shows the total stored size and the 10 largest autoloaded option values for the current site, without displaying the values. Stored size is not the same as PHP memory usage. Option names do not reliably identify their owner; consult the relevant plugin or theme author before changing or deleting options. The analysis runs only when this tab is opened and can take longer on large databases.
+A6 - It shows the total stored size and the 10 largest autoloaded option values for the current site, without displaying the values. Stored size is not the same as PHP memory usage. Option names do not reliably identify their owner; consult the relevant plugin or theme author before changing or deleting options. The full analysis runs only when this tab is opened; the Support Report tab separately queries the total. These queries can take longer on large databases.
+
+Q7 - What does the support report include?
+
+A7 - It includes server and memory details, external object cache status, and the total stored size of autoloaded options. It does not include option names or values. The server IP is included only if enabled in settings. Review the report before sharing it.
 
 
 == Screenshots ==

@@ -2,7 +2,7 @@
 /**
  * Standalone checks for memory status boundaries and the thresholds view.
  *
- * Run with: php tests/thresholds.php [unlimited|fallback]
+ * Run with: php tests/thresholds.php [unlimited|fallback|equal|php-unlimited]
  */
 if ( 'cli' === PHP_SAPI && ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
@@ -14,10 +14,10 @@ if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }
 define( 'MB_IN_BYTES', 1048576 );
-define( 'WP_MEMORY_LIMIT', isset( $argv[1] ) ? '-1' : '40M' );
+define( 'WP_MEMORY_LIMIT', isset( $argv[1] ) && 'equal' === $argv[1] ? '256M' : ( isset( $argv[1] ) && in_array( $argv[1], array( 'unlimited', 'fallback' ), true ) ? '-1' : '40M' ) );
 define( 'WP_MAX_MEMORY_LIMIT', '256M' );
 // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Exercise different PHP memory limits in this standalone test.
-ini_set( 'memory_limit', isset( $argv[1] ) && 'unlimited' === $argv[1] ? '-1' : '256M' );
+ini_set( 'memory_limit', isset( $argv[1] ) && in_array( $argv[1], array( 'unlimited', 'php-unlimited' ), true ) ? '-1' : '256M' );
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Standalone WordPress function stubs.
 function __( $text, $domain = '' ) { return $text; }
@@ -34,6 +34,7 @@ function size_format( $bytes, $decimals = 0 ) { return number_format( $bytes / M
 function current_user_can( $capability ) { return 'manage_options' === $capability; }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $value ) ); }
 function wp_unslash( $value ) { return $value; }
+function wp_using_ext_object_cache() { return $GLOBALS['twcmi_external_cache']; }
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
 class TWCMI {
 	public static function get_settings() {
@@ -44,6 +45,7 @@ class TWCMI {
 require_once __DIR__ . '/../includes/class-health-status.php';
 require_once __DIR__ . '/../includes/class-memory-helper.php';
 require_once __DIR__ . '/../admin/class-admin-page.php';
+$twcmi_external_cache = false;
 
 function twcmi_check( $condition, $message ) {
 	if ( ! $condition ) {
@@ -70,13 +72,18 @@ twcmi_check( false !== strpos( $twcmi_html, '<strong>The limit used for status' 
 if ( isset( $argv[1] ) && 'unlimited' === $argv[1] ) {
 	twcmi_check( false !== strpos( $twcmi_html, 'percentage thresholds cannot be calculated' ), 'Unlimited limit was not reported' );
 	twcmi_check( false !== strpos( $twcmi_html, 'Unavailable' ), 'Unlimited threshold values should be unavailable' );
+	twcmi_check( false === strpos( $twcmi_html, 'current PHP runtime limit differs' ), 'Equal unlimited limits should not show a mismatch' );
 } elseif ( isset( $argv[1] ) && 'fallback' === $argv[1] ) {
 	twcmi_check( false !== strpos( $twcmi_html, '179.20 MB' ), 'PHP limit fallback was not used' );
+	twcmi_check( false !== strpos( $twcmi_html, 'current PHP runtime limit differs from WP_MEMORY_LIMIT' ), 'Unlimited WordPress limit mismatch not reported' );
+} elseif ( isset( $argv[1] ) && 'equal' === $argv[1] ) {
+	twcmi_check( false === strpos( $twcmi_html, 'current PHP runtime limit differs' ), 'Equivalent limits should not show a mismatch' );
 } else {
 	twcmi_check( false !== strpos( $twcmi_html, '28.00 MB' ), 'Warning threshold value is incorrect' );
 	twcmi_check( false !== strpos( $twcmi_html, '34.00 MB' ), 'Danger threshold value is incorrect' );
 	twcmi_check( false !== strpos( $twcmi_html, '36.00 MB' ), 'Critical threshold value is incorrect' );
 	twcmi_check( false !== strpos( $twcmi_html, 'The limit used for status is low' ), 'Low-limit assessment missing' );
+	twcmi_check( false !== strpos( $twcmi_html, 'current PHP runtime limit differs from WP_MEMORY_LIMIT' ), 'Differing runtime limit was not explained' );
 }
 
 // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Verify the zero execution time diagnostic.
@@ -89,10 +96,16 @@ twcmi_check( false !== strpos( $twcmi_html, 'tab=diagnose" class="nav-tab nav-ta
 twcmi_check( false !== strpos( $twcmi_html, '<code>memory_get_usage(true)</code>' ), 'Allocated memory diagnostic missing' );
 twcmi_check( false !== strpos( $twcmi_html, '<code>WP_MEMORY_LIMIT</code></th><td>' . WP_MEMORY_LIMIT . '</td>' ), 'WordPress memory limit missing' );
 twcmi_check( false !== strpos( $twcmi_html, '<code>PHP SAPI</code></th><td>' . PHP_SAPI . '</td>' ), 'PHP SAPI missing' );
+twcmi_check( false !== strpos( $twcmi_html, '<code>External object cache</code></th><td>Not in use</td>' ), 'Object cache status missing' );
 twcmi_check( false !== strpos( $twcmi_html, '<code>max_execution_time</code></th><td>0s</td>' ), 'Zero execution time should not be unavailable' );
 if ( ! function_exists( 'opcache_get_status' ) || false === opcache_get_status( false ) ) {
 	twcmi_check( false !== strpos( $twcmi_html, '<code>opcache memory_used</code></th><td>Unavailable</td>' ), 'Unavailable OPcache statistics should not appear as zero' );
 }
 twcmi_check( false === strpos( $twcmi_html, '<code>gc_collect_cycles()</code>' ), 'Read-only diagnostics must not force garbage collection' );
+$twcmi_external_cache = true;
+ob_start();
+TWCMI_Admin_Page::render_page();
+$twcmi_html = ob_get_clean();
+twcmi_check( false !== strpos( $twcmi_html, '<code>External object cache</code></th><td>In use</td>' ), 'External object cache in-use status missing' );
 
 echo "Threshold checks passed.\n";

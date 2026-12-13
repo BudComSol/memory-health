@@ -9,6 +9,8 @@ if ( 'cli' !== PHP_SAPI ) {
 }
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'ARRAY_A', 'ARRAY_A' );
+define( 'MB_IN_BYTES', 1048576 );
+define( 'WP_MAX_MEMORY_LIMIT', '256M' );
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Standalone WordPress function stubs.
 function __( $text, $domain = '' ) { return $text; }
@@ -25,7 +27,11 @@ function size_format( $bytes, $decimals = 0 ) { return number_format( $bytes, $d
 function current_user_can( $capability ) { return $GLOBALS['twcmi_allowed'] && 'manage_options' === $capability; }
 function wp_die( $message ) { throw new RuntimeException( $message ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $value ) ); }
+function sanitize_text_field( $value ) { return $value; }
 function wp_unslash( $value ) { return $value; }
+function wp_using_ext_object_cache() { return $GLOBALS['twcmi_external_cache']; }
+function get_bloginfo( $name ) { return '6.6'; }
+function wp_get_theme() { return new TWCMI_Test_Theme(); }
 if ( ! isset( $argv[1] ) || 'legacy' !== $argv[1] ) {
 	function wp_autoload_values_to_autoload() { return $GLOBALS['twcmi_autoload_values']; }
 }
@@ -74,6 +80,14 @@ class TWCMI_Test_DB {
 	}
 }
 
+class TWCMI_Test_Theme {
+	public function get( $name ) { return 'Test Theme'; }
+}
+
+class TWCMI {
+	public static function get_settings() { return array( 'show_server_ip' => $GLOBALS['twcmi_show_ip'] ); }
+}
+
 function twcmi_check( $condition, $message ) {
 	if ( ! $condition ) {
 		fwrite( STDERR, $message . "\n" );
@@ -87,10 +101,16 @@ function twcmi_render_autoload() {
 	return ob_get_clean();
 }
 
+require_once __DIR__ . '/../includes/class-health-status.php';
+require_once __DIR__ . '/../includes/class-memory-helper.php';
+require_once __DIR__ . '/../includes/class-autoload-options.php';
+require_once __DIR__ . '/../includes/class-report-generator.php';
 require_once __DIR__ . '/../admin/class-admin-page.php';
 
 $wpdb = new TWCMI_Test_DB();
 $twcmi_allowed = true;
+$twcmi_external_cache = false;
+$twcmi_show_ip = false;
 $twcmi_autoload_values = array( 'yes', 'on', 'auto', 'auto-on', 'custom' );
 $_GET['tab'] = 'autoload';
 for ( $i = 1; $i <= 12; ++$i ) {
@@ -108,6 +128,7 @@ twcmi_check( false !== strpos( $html, 'tab=autoload" class="nav-tab nav-tab-acti
 twcmi_check( false !== strpos( $html, '&lt;script&gt;' ) && false === strpos( $html, '<script>' ), 'Option names were not escaped' );
 twcmi_check( false === strpos( $html, 'not_autoloaded' ) && false === strpos( $html, 'automatic_off' ), 'Non-autoloaded option included' );
 twcmi_check( false === strpos( $html, str_repeat( 'x', 12 ) ), 'Option value was exposed' );
+twcmi_check( false !== strpos( $html, 'Back up your site first.' ) && false !== strpos( $html, 'staging site' ), 'Safe investigation guidance missing' );
 twcmi_check( 10 === substr_count( $html, '<tr><td><code>' ), 'Result should contain the top 10 options' );
 twcmi_check( strpos( $html, '&lt;script&gt;' ) < strpos( $html, 'option_11</code>' ) && false === strpos( $html, 'option_1</code>' ), 'Options are not ranked by stored size' );
 if ( isset( $argv[1] ) && 'legacy' === $argv[1] ) {
@@ -154,5 +175,26 @@ if ( isset( $argv[1] ) && 'legacy' === $argv[1] ) {
 	twcmi_check( false !== strpos( $html, 'filtered_option</code></td><td>0 B' ), 'Filtered autoload value or zero-byte option was not displayed' );
 	twcmi_check( false === strpos( $html, 'empty_value' ), 'Options outside the filtered autoload values were included' );
 }
+
+$wpdb = new TWCMI_Test_DB();
+$wpdb->insert( 'secret_option_name', 'private-value', 'yes' );
+$twcmi_autoload_values = array( 'yes' );
+$twcmi_external_cache = true;
+$_SERVER['SERVER_ADDR'] = '192.0.2.1';
+$_GET['tab'] = 'report';
+$html = twcmi_render_autoload();
+twcmi_check( 1 === $wpdb->query_count, 'Report should run only the summary query' );
+twcmi_check( false !== strpos( $html, 'External Object Cache: In use' ), 'External cache status missing from report' );
+twcmi_check( false !== strpos( $html, 'Autoloaded Options Stored Size: 13.00 B' ), 'Autoload total missing from report' );
+twcmi_check( false !== strpos( $html, 'WordPress Maximum Memory Limit: 256M' ) && false !== strpos( $html, 'PHP Memory Limit (current request):' ), 'Report is missing current or maximum memory limits' );
+twcmi_check( false === strpos( $html, 'secret_option_name' ) && false === strpos( $html, 'private-value' ) && false === strpos( $html, '192.0.2.1' ), 'Report exposed option details or an opt-out IP address' );
+twcmi_check( false !== strpos( $html, 'data-report=' ) && false !== strpos( $html, 'tab=report" class="nav-tab nav-tab-active" aria-current="page"' ), 'Report copy control or active tab missing' );
+$twcmi_external_cache = false;
+$twcmi_show_ip = true;
+$html = twcmi_render_autoload();
+twcmi_check( false !== strpos( $html, 'External Object Cache: Not in use' ) && false !== strpos( $html, '192.0.2.1' ), 'Cache status or opted-in server IP missing' );
+$wpdb->fail_at = $wpdb->query_count + 1;
+$html = twcmi_render_autoload();
+twcmi_check( false !== strpos( $html, 'Unavailable (database query failed)' ), 'Report concealed autoload query failure' );
 
 echo "Autoload checks passed.\n";
