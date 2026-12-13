@@ -367,7 +367,7 @@ class TWCMI_Admin_Page {
 				<p><?php esc_html_e( 'This analysis covers the current site only. On multisite, network-level options and other sites are not included.', 'memory-health' ); ?></p>
 				<p><?php esc_html_e( 'Autoloaded options are normally loaded together by WordPress. These are stored database value sizes, not PHP memory usage; caching and serialization can affect actual memory use.', 'memory-health' ); ?></p>
 				<p><?php esc_html_e( 'Option values are not displayed. Names do not reliably identify their owner; check with the relevant plugin or theme author before changing or deleting an option.', 'memory-health' ); ?></p>
-				<h3><?php esc_html_e( 'Investigating a large option', 'memory-health' ); ?></h3>
+				<h3><?php esc_html_e( 'Investigating A Large Option', 'memory-health' ); ?></h3>
 				<p><?php esc_html_e( 'Back up your site first. Check plugin and theme documentation or ask the author whether the option is needed and how to reduce it safely. Test any changes on a staging site; do not delete or disable autoloading for an option solely because it is large.', 'memory-health' ); ?></p>
 				<?php if ( false === $data ) : ?>
 					<p class="notice notice-error inline"><?php esc_html_e( 'Could not load autoloaded options. Check the database connection and try again.', 'memory-health' ); ?></p>
@@ -379,7 +379,7 @@ class TWCMI_Admin_Page {
 						<strong><?php esc_html_e( 'Options:', 'memory-health' ); ?></strong>
 						<?php echo esc_html( number_format_i18n( (int) $data['option_count'] ) ); ?>
 					</p>
-					<h3><?php esc_html_e( 'Largest autoloaded options', 'memory-health' ); ?></h3>
+					<h3><?php esc_html_e( 'Largest Autoloaded Options', 'memory-health' ); ?></h3>
 					<?php if ( empty( $data['options'] ) ) : ?>
 						<p><?php esc_html_e( 'No autoloaded options found.', 'memory-health' ); ?></p>
 					<?php else : ?>
@@ -503,7 +503,7 @@ class TWCMI_Admin_Page {
 			<section class="wmh-card">
 				<h2><?php esc_html_e( 'Diagnose', 'memory-health' ); ?></h2>
 				<p><?php esc_html_e( 'This snapshot describes the current admin request. Memory usage and runtime settings may differ for other requests; OPcache statistics may be unavailable or shared between requests.', 'memory-health' ); ?></p>
-				<h3><?php esc_html_e( 'OPcache health', 'memory-health' ); ?></h3>
+				<h3><?php esc_html_e( 'OPcache Health', 'memory-health' ); ?></h3>
 				<p><?php esc_html_e( 'This is shared PHP code-cache capacity, not WordPress request memory. Other sites or requests may share this cache.', 'memory-health' ); ?></p>
 				<p><strong><?php esc_html_e( 'Status:', 'memory-health' ); ?></strong> <?php echo esc_html( $opcache_labels[ $opcache_health['status'] ] ); ?></p>
 				<?php if ( 'full' === $opcache_health['status'] ) : ?>
@@ -523,7 +523,7 @@ class TWCMI_Admin_Page {
 					</table>
 				</div>
 				<p><?php esc_html_e( 'Wasted memory is separate from used and free memory and is included in the total.', 'memory-health' ); ?></p>
-				<h3><?php esc_html_e( 'Runtime diagnostics', 'memory-health' ); ?></h3>
+				<h3><?php esc_html_e( 'Runtime Diagnostics', 'memory-health' ); ?></h3>
 				<div class="wmh-table-scroll">
 					<table class="widefat striped">
 						<thead><tr><th scope="col"><?php esc_html_e( 'Setting', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Value', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Note', 'memory-health' ); ?></th></tr></thead>

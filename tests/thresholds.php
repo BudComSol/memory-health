@@ -124,7 +124,7 @@ twcmi_check( false !== strpos( $twcmi_html, '<code>memory_get_usage(true)</code>
 twcmi_check( false !== strpos( $twcmi_html, '<code>WP_MEMORY_LIMIT</code></th><td>' . WP_MEMORY_LIMIT . '</td>' ), 'WordPress memory limit missing' );
 twcmi_check( false !== strpos( $twcmi_html, '<code>PHP SAPI</code></th><td>' . PHP_SAPI . '</td>' ), 'PHP SAPI missing' );
 twcmi_check( false !== strpos( $twcmi_html, '<code>External object cache</code></th><td>Not in use</td>' ), 'Object cache status missing' );
-twcmi_check( false !== strpos( $twcmi_html, 'OPcache health' ) && false !== strpos( $twcmi_html, 'shared PHP code-cache capacity, not WordPress request memory' ), 'OPcache summary or scope explanation missing' );
+twcmi_check( false !== strpos( $twcmi_html, 'OPcache Health' ) && false !== strpos( $twcmi_html, 'shared PHP code-cache capacity, not WordPress request memory' ), 'OPcache summary or scope explanation missing' );
 twcmi_check( false !== strpos( $twcmi_html, '<code>max_execution_time</code></th><td>0s</td>' ), 'Zero execution time should not be unavailable' );
 if ( ! function_exists( 'opcache_get_status' ) || false === opcache_get_status( false ) ) {
 	twcmi_check( false !== strpos( $twcmi_html, '<code>opcache memory_used</code></th><td>Unavailable</td>' ), 'Unavailable OPcache statistics should not appear as zero' );
