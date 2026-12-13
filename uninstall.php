@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall Site Memory Inspector.
+ * Uninstall Memory Health.
  *
  * @package TWCMI
  */

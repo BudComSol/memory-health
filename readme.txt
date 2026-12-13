@@ -1,4 +1,4 @@
-=== Site Memory Inspector ===
+=== Memory Health ===
 
 Contributors: BudComSol
 Tags: memory, memory usage, memory limit, memory health, memory inspector
@@ -15,13 +15,13 @@ Monitor your WordPress memory usage with a clean, lightweight dashboard.
 
 Monitor your WordPress memory usage with a clean, lightweight dashboard.
 
-Site Memory Inspector helps you monitor your website memory usage in real time.
+Memory Health helps you monitor your website memory usage in real time.
 
-Site Memory Inspector is designed to stay lightweight and fast.
+Memory Health is designed to stay lightweight and fast.
 
 No telemetry, tracking, external API requests, heavy JavaScript frameworks, or scheduled background tasks.
 
-Site Memory Inspector works immediately after activation with no complicated setup required.
+Memory Health works immediately after activation with no complicated setup required.
 
 
 Features:
@@ -40,7 +40,7 @@ Features:
 
 
 
-== Why Use Site Memory Inspector? ==
+== Why Use Memory Health? ==
 
 High memory usage can cause:
 
@@ -50,7 +50,7 @@ High memory usage can cause:
 * WooCommerce instability.
 * White screen errors.
 
-Site Memory Inspector helps you quickly understand whether your site memory usage is healthy.
+Memory Health helps you quickly understand whether your site memory usage is healthy.
 
 Built for WordPress users who want a simple, modern, and lightweight way to monitor memory health.
 
@@ -58,25 +58,25 @@ Built for WordPress users who want a simple, modern, and lightweight way to moni
 == Installation ==
 
 1. Upload the `memory-health` folder to `/wp-content/plugins/`.
-2. Activate Site Memory Inspector from the Plugins screen.
-3. Open Site Memory Inspector in the WordPress admin sidebar.
+2. Activate Memory Health from the Plugins screen.
+3. Open Memory Health in the WordPress admin sidebar.
 
 When installing from a repository archive, rename the extracted folder to `memory-health` before uploading or running Plugin Check. The plugin's text domain is `memory-health`.
 
 
 == Frequently Asked Questions ==
 
-Q1 - Does Site Memory Inspector track data?
+Q1 - Does Memory Health track data?
 
-A1 - No, Site Memory Inspector does not send telemetry, tracking data, or external API requests.
+A1 - No, Memory Health does not send telemetry, tracking data, or external API requests.
 
-Q2 - Does Site Memory Inspector store historical memory data?
+Q2 - Does Memory Health store historical memory data?
 
 A2 - No, current versions focus on current memory usage, peak usage, health status, server information, and a copyable report.
 
-Q3 - Who can view Site Memory Inspector?
+Q3 - Who can view Memory Health?
 
-A3 - Administrators with the `manage_options` capability can access Site Memory Inspector.
+A3 - Administrators with the `manage_options` capability can access Memory Health.
 
 Q4 - How do the status thresholds relate to admin alerts?
 
