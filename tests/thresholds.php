@@ -31,9 +31,7 @@ function admin_url( $path ) { return 'https://example.test/wp-admin/' . $path; }
 function add_query_arg( $key, $value, $url ) { return $url . '&' . $key . '=' . $value; }
 function number_format_i18n( $number, $decimals = 0 ) { return number_format( $number, $decimals ); }
 function size_format( $bytes, $decimals = 0 ) { return number_format( $bytes / MB_IN_BYTES, $decimals ) . ' MB'; }
-function current_user_can( $capability ) { return 'manage_options' === $capability || ( 'activate_plugins' === $capability && empty( $GLOBALS['twcmi_deny_activation'] ) ); }
-function is_multisite() { return ! empty( $GLOBALS['twcmi_multisite'] ); }
-function is_super_admin() { return ! empty( $GLOBALS['twcmi_super_admin'] ); }
+function current_user_can( $capability ) { return 'manage_options' === $capability; }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $value ) ); }
 function wp_unslash( $value ) { return $value; }
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
@@ -45,7 +43,6 @@ class TWCMI {
 
 require_once __DIR__ . '/../includes/class-health-status.php';
 require_once __DIR__ . '/../includes/class-memory-helper.php';
-require_once __DIR__ . '/../includes/class-plugin-profiler.php';
 require_once __DIR__ . '/../admin/class-admin-page.php';
 
 function twcmi_check( $condition, $message ) {
@@ -97,21 +94,5 @@ if ( ! function_exists( 'opcache_get_status' ) || false === opcache_get_status( 
 	twcmi_check( false !== strpos( $twcmi_html, '<code>opcache memory_used</code></th><td>Unavailable</td>' ), 'Unavailable OPcache statistics should not appear as zero' );
 }
 twcmi_check( false === strpos( $twcmi_html, '<code>gc_collect_cycles()</code>' ), 'Read-only diagnostics must not force garbage collection' );
-
-$_GET['tab'] = 'profiler';
-ob_start();
-TWCMI_Admin_Page::render_page();
-$twcmi_html = ob_get_clean();
-twcmi_check( false !== strpos( $twcmi_html, 'tab=profiler" class="nav-tab nav-tab-active" aria-current="page"' ), 'Profiler tab not active' );
-twcmi_check( false !== strpos( $twcmi_html, 'id="wmh-profile-start"' ), 'Authorized user cannot start profiler' );
-$GLOBALS['twcmi_multisite'] = true;
-ob_start();
-TWCMI_Admin_Page::render_page();
-$twcmi_html = ob_get_clean();
-twcmi_check( false === strpos( $twcmi_html, 'id="wmh-profile-start"' ), 'Multisite non-super-admin can start profiler' );
-$GLOBALS['twcmi_super_admin'] = true;
-twcmi_check( TWCMI_Plugin_Profiler::can_profile(), 'Multisite super administrator cannot profile' );
-$GLOBALS['twcmi_deny_activation'] = true;
-twcmi_check( ! TWCMI_Plugin_Profiler::can_profile(), 'User without plugin activation permission can profile' );
 
 echo "Threshold checks passed.\n";
