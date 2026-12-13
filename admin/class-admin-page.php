@@ -82,8 +82,8 @@ class TWCMI_Admin_Page {
 	 */
 	public static function register_menu() {
 		add_menu_page(
-			__( 'Site Memory Inspector', 'memory-health' ),
-			__( 'Site-M-Inspector', 'memory-health' ),
+			__( 'Memory Health', 'memory-health' ),
+			__( 'Memory Health', 'memory-health' ),
 			'manage_options',
 			self::SLUG,
 			array( __CLASS__, 'render_page' ),
@@ -123,7 +123,7 @@ class TWCMI_Admin_Page {
 	 */
 	public static function render_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to access Site Memory Inspector.', 'memory-health' ) );
+			wp_die( esc_html__( 'You do not have permission to access Memory Health.', 'memory-health' ) );
 		}
 
 		// This parameter selects a read-only view and does not change settings.
@@ -161,7 +161,7 @@ class TWCMI_Admin_Page {
 		<div class="wrap site-memory-inspector-wrap">
 			<header class="wmh-header">
 				<div>
-					<h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1>
+					<h1><?php esc_html_e( 'Memory Health', 'memory-health' ); ?></h1>
 					<p><?php esc_html_e( 'Real-time overview of your WordPress memory usage.', 'memory-health' ); ?></p>
 				</div>
 				<span class="wmh-status-badge wmh-status-<?php echo esc_attr( $status['key'] ); ?>">
@@ -335,7 +335,7 @@ class TWCMI_Admin_Page {
 			'autoload'   => __( 'Autoloaded Options', 'memory-health' ),
 			'report'     => __( 'Support Report', 'memory-health' ),
 		);
-		echo '<nav class="nav-tab-wrapper wmh-tabs" aria-label="' . esc_attr__( 'Site Memory Inspector views', 'memory-health' ) . '">';
+		echo '<nav class="nav-tab-wrapper wmh-tabs" aria-label="' . esc_attr__( 'Memory Health views', 'memory-health' ) . '">';
 		foreach ( $tabs as $tab => $label ) {
 			$url = 'dashboard' === $tab ? $base : add_query_arg( 'tab', $tab, $base );
 			printf(
@@ -357,7 +357,7 @@ class TWCMI_Admin_Page {
 		?>
 		<div class="wrap site-memory-inspector-wrap">
 			<header class="wmh-header">
-				<div><h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1></div>
+				<div><h1><?php esc_html_e( 'Memory Health', 'memory-health' ); ?></h1></div>
 			</header>
 			<?php self::render_tabs( 'autoload' ); ?>
 			<section class="wmh-card">
@@ -407,7 +407,7 @@ class TWCMI_Admin_Page {
 		?>
 		<div class="wrap site-memory-inspector-wrap">
 			<header class="wmh-header">
-				<div><h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1></div>
+				<div><h1><?php esc_html_e( 'Memory Health', 'memory-health' ); ?></h1></div>
 			</header>
 			<?php self::render_tabs( 'report' ); ?>
 			<section class="wmh-card">
@@ -495,7 +495,7 @@ class TWCMI_Admin_Page {
 		?>
 		<div class="wrap site-memory-inspector-wrap">
 			<header class="wmh-header">
-				<div><h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1></div>
+				<div><h1><?php esc_html_e( 'Memory Health', 'memory-health' ); ?></h1></div>
 			</header>
 			<?php self::render_tabs( 'diagnose' ); ?>
 			<section class="wmh-card">
@@ -553,7 +553,7 @@ class TWCMI_Admin_Page {
 		?>
 		<div class="wrap site-memory-inspector-wrap">
 			<header class="wmh-header">
-				<div><h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1></div>
+				<div><h1><?php esc_html_e( 'Memory Health', 'memory-health' ); ?></h1></div>
 			</header>
 			<?php self::render_tabs( 'thresholds' ); ?>
 			<section class="wmh-card wmh-thresholds">

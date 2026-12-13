@@ -76,7 +76,7 @@ class TWCMI_Admin_Alerts {
 		$stroke_offset = 314 - ( 314 * (float) $memory['percentage_precise'] / 100 );
 		?>
 		<div class="notice wmh-alert-notice wmh-alert-<?php echo esc_attr( $severity ); ?>" data-wmh-alert>
-			<button type="button" class="wmh-alert-close" data-wmh-dismiss="today" aria-label="<?php esc_attr_e( 'Dismiss Site Memory Inspector notice for today', 'memory-health' ); ?>">
+			<button type="button" class="wmh-alert-close" data-wmh-dismiss="today" aria-label="<?php esc_attr_e( 'Dismiss Memory Health notice for today', 'memory-health' ); ?>">
 				<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
 			</button>
 			<div class="wmh-alert-icon" aria-hidden="true">
@@ -84,7 +84,7 @@ class TWCMI_Admin_Alerts {
 			</div>
 			<div class="wmh-alert-content">
 				<div class="wmh-alert-heading">
-					<h2><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h2>
+					<h2><?php esc_html_e( 'Memory Health', 'memory-health' ); ?></h2>
 					<span><?php esc_html_e( 'High Memory Usage', 'memory-health' ); ?></span>
 				</div>
 				<p class="wmh-alert-message">

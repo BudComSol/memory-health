@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Adds the Site Memory Inspector dashboard widget.
+ * Adds the Memory Health dashboard widget.
  */
 class TWCMI_Dashboard_Widget {
 	/**
@@ -36,7 +36,7 @@ class TWCMI_Dashboard_Widget {
 
 		wp_add_dashboard_widget(
 			'twcmi_dashboard_widget',
-			__( 'Site Memory Inspector', 'memory-health' ),
+			__( 'Memory Health', 'memory-health' ),
 			array( __CLASS__, 'render' )
 		);
 	}

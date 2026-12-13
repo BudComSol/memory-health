@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Site Memory Inspector
+ * Plugin Name: Memory Health
  * Description: Monitor your WordPress memory usage with a clean, lightweight dashboard.
  * Plugin URl: https://wordpress.org/plugins/memory-health
  * Version: 1.0.1
