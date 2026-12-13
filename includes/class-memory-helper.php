@@ -23,6 +23,45 @@ class TWCMI_Helper {
 	}
 
 	/**
+	 * Summarize the shared OPcache code cache from a runtime snapshot.
+	 *
+	 * @param array|false $status Result of opcache_get_status(false).
+	 * @return array Status and, when available, memory usage in bytes.
+	 */
+	public static function get_opcache_health( $status ) {
+		$health = array(
+			'status'       => 'unavailable',
+			'used_bytes'   => null,
+			'free_bytes'   => null,
+			'wasted_bytes' => null,
+			'total_bytes'  => null,
+		);
+		if ( ! is_array( $status ) || empty( $status['opcache_enabled'] ) ) {
+			return $health;
+		}
+
+		$full   = ! empty( $status['cache_full'] );
+		$memory = isset( $status['memory_usage'] ) && is_array( $status['memory_usage'] ) ? $status['memory_usage'] : array();
+		foreach ( array( 'used_memory', 'free_memory', 'wasted_memory' ) as $key ) {
+			if ( ! isset( $memory[ $key ] ) || ! is_numeric( $memory[ $key ] ) || $memory[ $key ] < 0 ) {
+				$health['status'] = $full ? 'full' : 'unavailable';
+				return $health;
+			}
+		}
+
+		$health['used_bytes']   = (int) $memory['used_memory'];
+		$health['free_bytes']   = (int) $memory['free_memory'];
+		$health['wasted_bytes'] = (int) $memory['wasted_memory'];
+		$health['total_bytes']  = $health['used_bytes'] + $health['free_bytes'] + $health['wasted_bytes'];
+		if ( $full ) {
+			$health['status'] = 'full';
+		} elseif ( $health['total_bytes'] > 0 ) {
+			$health['status'] = 0 === $health['free_bytes'] ? 'full' : ( $health['free_bytes'] / $health['total_bytes'] <= 0.1 ? 'near' : 'healthy' );
+		}
+		return $health;
+	}
+
+	/**
 	 * Get memory data.
 	 *
 	 * @return array

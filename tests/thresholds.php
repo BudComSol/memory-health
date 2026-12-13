@@ -59,6 +59,33 @@ foreach ( array( '69.9' => 'healthy', '70' => 'warning', '84.9' => 'warning', '8
 	twcmi_check( TWCMI_Status::get_status( $twcmi_percentage )['key'] === $twcmi_expected, 'Wrong status at ' . $twcmi_percentage . '%' );
 }
 
+$twcmi_snapshot = array(
+	'opcache_enabled' => true,
+	'cache_full'      => false,
+	'memory_usage'    => array( 'used_memory' => 80, 'free_memory' => 11, 'wasted_memory' => 9 ),
+);
+$twcmi_health = TWCMI_Helper::get_opcache_health( $twcmi_snapshot );
+twcmi_check( 'healthy' === $twcmi_health['status'] && 100 === $twcmi_health['total_bytes'], 'OPcache total or healthy status incorrect' );
+$twcmi_snapshot['memory_usage']['used_memory'] = 81;
+$twcmi_snapshot['memory_usage']['free_memory'] = 10;
+twcmi_check( 'near' === TWCMI_Helper::get_opcache_health( $twcmi_snapshot )['status'], 'OPcache must warn at 10% free including wasted memory' );
+$twcmi_snapshot['memory_usage']['used_memory'] = 91;
+$twcmi_snapshot['memory_usage']['free_memory'] = 0;
+twcmi_check( 'full' === TWCMI_Helper::get_opcache_health( $twcmi_snapshot )['status'], 'Zero free OPcache memory should be full' );
+$twcmi_snapshot['memory_usage']['free_memory'] = 10;
+$twcmi_snapshot['cache_full'] = true;
+twcmi_check( 'full' === TWCMI_Helper::get_opcache_health( $twcmi_snapshot )['status'], 'OPcache full flag must take precedence over free memory' );
+unset( $twcmi_snapshot['memory_usage']['used_memory'] );
+$twcmi_health = TWCMI_Helper::get_opcache_health( $twcmi_snapshot );
+twcmi_check( 'full' === $twcmi_health['status'] && null === $twcmi_health['total_bytes'], 'Full flag should survive missing memory statistics' );
+$twcmi_snapshot['cache_full'] = false;
+twcmi_check( 'unavailable' === TWCMI_Helper::get_opcache_health( $twcmi_snapshot )['status'], 'Incomplete statistics must not appear healthy' );
+$twcmi_snapshot['memory_usage'] = array( 'used_memory' => 0, 'free_memory' => 0, 'wasted_memory' => 0 );
+twcmi_check( 'unavailable' === TWCMI_Helper::get_opcache_health( $twcmi_snapshot )['status'], 'Zero total should be unavailable' );
+$twcmi_snapshot['memory_usage']['free_memory'] = -1;
+twcmi_check( 'unavailable' === TWCMI_Helper::get_opcache_health( $twcmi_snapshot )['status'], 'Negative values should be unavailable' );
+twcmi_check( 'unavailable' === TWCMI_Helper::get_opcache_health( false )['status'] && 'unavailable' === TWCMI_Helper::get_opcache_health( array( 'opcache_enabled' => false ) )['status'], 'Disabled or absent OPcache must be unavailable' );
+
 $_GET['tab'] = 'thresholds';
 ob_start();
 TWCMI_Admin_Page::render_page();
@@ -97,9 +124,17 @@ twcmi_check( false !== strpos( $twcmi_html, '<code>memory_get_usage(true)</code>
 twcmi_check( false !== strpos( $twcmi_html, '<code>WP_MEMORY_LIMIT</code></th><td>' . WP_MEMORY_LIMIT . '</td>' ), 'WordPress memory limit missing' );
 twcmi_check( false !== strpos( $twcmi_html, '<code>PHP SAPI</code></th><td>' . PHP_SAPI . '</td>' ), 'PHP SAPI missing' );
 twcmi_check( false !== strpos( $twcmi_html, '<code>External object cache</code></th><td>Not in use</td>' ), 'Object cache status missing' );
+twcmi_check( false !== strpos( $twcmi_html, 'OPcache health' ) && false !== strpos( $twcmi_html, 'shared PHP code-cache capacity, not WordPress request memory' ), 'OPcache summary or scope explanation missing' );
 twcmi_check( false !== strpos( $twcmi_html, '<code>max_execution_time</code></th><td>0s</td>' ), 'Zero execution time should not be unavailable' );
 if ( ! function_exists( 'opcache_get_status' ) || false === opcache_get_status( false ) ) {
 	twcmi_check( false !== strpos( $twcmi_html, '<code>opcache memory_used</code></th><td>Unavailable</td>' ), 'Unavailable OPcache statistics should not appear as zero' );
+	twcmi_check( false !== strpos( $twcmi_html, 'Unavailable or disabled' ), 'Unavailable OPcache health was not reported' );
+} else {
+	twcmi_check( false !== strpos( $twcmi_html, 'Available capacity' ) || false !== strpos( $twcmi_html, 'Nearing memory capacity' ) || false !== strpos( $twcmi_html, '>Full<' ), 'Live OPcache health missing' );
+	$twcmi_live = opcache_get_status( false )['memory_usage'];
+	twcmi_check( false !== strpos( $twcmi_html, '<td>' . size_format( $twcmi_live['used_memory'], 1 ) . '</td>' ), 'Live OPcache used memory missing' );
+	twcmi_check( false !== strpos( $twcmi_html, '<td>' . size_format( $twcmi_live['free_memory'], 1 ) . '</td>' ), 'Live OPcache free memory missing' );
+	twcmi_check( false !== strpos( $twcmi_html, '<td>' . size_format( $twcmi_live['used_memory'] + $twcmi_live['free_memory'] + $twcmi_live['wasted_memory'], 1 ) . '</td>' ), 'Live OPcache total memory missing' );
 }
 twcmi_check( false === strpos( $twcmi_html, '<code>gc_collect_cycles()</code>' ), 'Read-only diagnostics must not force garbage collection' );
 $twcmi_external_cache = true;

@@ -62,6 +62,13 @@ class TWCMI_Test_DB {
 		$statement->execute( array( $name, $value, $autoload ) );
 	}
 
+	public function create_multisite_fixture() {
+		$this->db->exec( 'CREATE TABLE test_options_2 (option_name TEXT, option_value TEXT, autoload TEXT)' );
+		$this->db->exec( "INSERT INTO test_options_2 VALUES ('second_site_option', 'abcd', 'yes')" );
+		$this->db->exec( 'CREATE TABLE test_sitemeta (meta_key TEXT, meta_value TEXT)' );
+		$this->db->exec( "INSERT INTO test_sitemeta VALUES ('network_option', 'network-value')" );
+	}
+
 	public function prepare( $query, $values ) {
 		foreach ( $values as $value ) {
 			$position = strpos( $query, '%s' );
@@ -134,6 +141,7 @@ $twcmi_db->insert( 'automatic_off', str_repeat( 'x', 100 ), 'auto-off' );
 
 $twcmi_html = twcmi_render_autoload();
 twcmi_check( false !== strpos( $twcmi_html, 'tab=autoload" class="nav-tab nav-tab-active" aria-current="page"' ), 'Autoload tab not active' );
+twcmi_check( false !== strpos( $twcmi_html, 'current site only' ) && false !== strpos( $twcmi_html, 'network-level options and other sites are not included' ), 'Site-only and network exclusion explanation missing' );
 twcmi_check( false !== strpos( $twcmi_html, '&lt;script&gt;' ) && false === strpos( $twcmi_html, '<script>' ), 'Option names were not escaped' );
 twcmi_check( false === strpos( $twcmi_html, 'not_autoloaded' ) && false === strpos( $twcmi_html, 'automatic_off' ), 'Non-autoloaded option included' );
 twcmi_check( false === strpos( $twcmi_html, str_repeat( 'x', 12 ) ), 'Option value was exposed' );
@@ -196,7 +204,7 @@ $_GET['tab'] = 'report';
 $twcmi_html = twcmi_render_autoload();
 twcmi_check( 1 === $twcmi_db->query_count, 'Report should run only the summary query' );
 twcmi_check( false !== strpos( $twcmi_html, 'External Object Cache: In use' ), 'External cache status missing from report' );
-twcmi_check( false !== strpos( $twcmi_html, 'Autoloaded Options Stored Size: 13.00 B' ), 'Autoload total missing from report' );
+twcmi_check( false !== strpos( $twcmi_html, 'Autoloaded Options Stored Size (current site): 13.00 B' ), 'Site-scoped autoload total missing from report' );
 twcmi_check( false !== strpos( $twcmi_html, 'WordPress Maximum Memory Limit: 256M' ) && false !== strpos( $twcmi_html, 'PHP Memory Limit (current request):' ), 'Report is missing current or maximum memory limits' );
 twcmi_check( false === strpos( $twcmi_html, 'secret_option_name' ) && false === strpos( $twcmi_html, 'private-value' ) && false === strpos( $twcmi_html, '192.0.2.1' ), 'Report exposed option details or an opt-out IP address' );
 twcmi_check( false !== strpos( $twcmi_html, 'data-report=' ) && false !== strpos( $twcmi_html, 'tab=report" class="nav-tab nav-tab-active" aria-current="page"' ), 'Report copy control or active tab missing' );
@@ -207,5 +215,16 @@ twcmi_check( false !== strpos( $twcmi_html, 'External Object Cache: Not in use' 
 $twcmi_db->fail_at = $twcmi_db->query_count + 1;
 $twcmi_html = twcmi_render_autoload();
 twcmi_check( false !== strpos( $twcmi_html, 'Unavailable (database query failed)' ), 'Report concealed autoload query failure' );
+
+$twcmi_db = new TWCMI_Test_DB();
+$GLOBALS['wpdb'] = $twcmi_db;
+$twcmi_db->insert( 'first_site_option', 'ab', 'yes' );
+$twcmi_db->create_multisite_fixture();
+$_GET['tab'] = 'autoload';
+$twcmi_html = twcmi_render_autoload();
+twcmi_check( false !== strpos( $twcmi_html, 'first_site_option' ) && false === strpos( $twcmi_html, 'second_site_option' ) && false === strpos( $twcmi_html, 'network_option' ), 'First site analysis included another site or network options' );
+$twcmi_db->options = 'test_options_2';
+$twcmi_html = twcmi_render_autoload();
+twcmi_check( false !== strpos( $twcmi_html, 'second_site_option' ) && false !== strpos( $twcmi_html, '4.00 B' ) && false === strpos( $twcmi_html, 'first_site_option' ) && false === strpos( $twcmi_html, 'network_option' ), 'Analysis did not follow the current site options table' );
 
 echo "Autoload checks passed.\n";

@@ -362,6 +362,7 @@ class TWCMI_Admin_Page {
 			<?php self::render_tabs( 'autoload' ); ?>
 			<section class="wmh-card">
 				<h2><?php esc_html_e( 'Autoloaded Options', 'memory-health' ); ?></h2>
+				<p><?php esc_html_e( 'This analysis covers the current site only. On multisite, network-level options and other sites are not included.', 'memory-health' ); ?></p>
 				<p><?php esc_html_e( 'Autoloaded options are normally loaded together by WordPress. These are stored database value sizes, not PHP memory usage; caching and serialization can affect actual memory use.', 'memory-health' ); ?></p>
 				<p><?php esc_html_e( 'Option values are not displayed. Names do not reliably identify their owner; check with the relevant plugin or theme author before changing or deleting an option.', 'memory-health' ); ?></p>
 				<h3><?php esc_html_e( 'Investigating a large option', 'memory-health' ); ?></h3>
@@ -455,6 +456,16 @@ class TWCMI_Admin_Page {
 		);
 
 		$opcache = function_exists( 'opcache_get_status' ) ? opcache_get_status( false ) : false;
+		$opcache_health = TWCMI_Helper::get_opcache_health( $opcache );
+		$opcache_labels = array(
+			'unavailable' => __( 'Unavailable or disabled', 'memory-health' ),
+			'healthy'     => __( 'Available capacity', 'memory-health' ),
+			'near'        => __( 'Nearing memory capacity', 'memory-health' ),
+			'full'        => __( 'Full', 'memory-health' ),
+		);
+		$format_opcache_bytes = static function ( $bytes ) use ( $unavailable ) {
+			return null === $bytes ? $unavailable : ( 0 === $bytes ? __( '0 B', 'memory-health' ) : size_format( $bytes, 1 ) );
+		};
 		$cached  = is_array( $opcache ) && isset( $opcache['opcache_statistics']['num_cached_scripts'] ) ? $opcache['opcache_statistics']['num_cached_scripts'] : $unavailable;
 		$used    = is_array( $opcache ) && isset( $opcache['memory_usage']['used_memory'] ) ? size_format( $opcache['memory_usage']['used_memory'], 1 ) : $unavailable;
 		$rate    = is_array( $opcache ) && isset( $opcache['opcache_statistics']['opcache_hit_rate'] ) ? number_format_i18n( $opcache['opcache_statistics']['opcache_hit_rate'], 2 ) . '%' : $unavailable;
@@ -490,6 +501,27 @@ class TWCMI_Admin_Page {
 			<section class="wmh-card">
 				<h2><?php esc_html_e( 'Diagnose', 'memory-health' ); ?></h2>
 				<p><?php esc_html_e( 'This snapshot describes the current admin request. Memory usage and runtime settings may differ for other requests; OPcache statistics may be unavailable or shared between requests.', 'memory-health' ); ?></p>
+				<h3><?php esc_html_e( 'OPcache health', 'memory-health' ); ?></h3>
+				<p><?php esc_html_e( 'This is shared PHP code-cache capacity, not WordPress request memory. Other sites or requests may share this cache.', 'memory-health' ); ?></p>
+				<p><strong><?php esc_html_e( 'Status:', 'memory-health' ); ?></strong> <?php echo esc_html( $opcache_labels[ $opcache_health['status'] ] ); ?></p>
+				<?php if ( 'full' === $opcache_health['status'] ) : ?>
+					<p><?php esc_html_e( 'OPcache reports a full cache or no free memory. A full cache can also indicate exhausted cache keys, even when memory remains.', 'memory-health' ); ?></p>
+				<?php elseif ( 'near' === $opcache_health['status'] ) : ?>
+					<p><?php esc_html_e( 'At most 10% of the shared code-cache memory is free.', 'memory-health' ); ?></p>
+				<?php endif; ?>
+				<div class="wmh-table-scroll">
+					<table class="widefat striped">
+						<thead><tr><th scope="col"><?php esc_html_e( 'Used', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Free', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Wasted', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Total', 'memory-health' ); ?></th></tr></thead>
+						<tbody><tr>
+							<td><?php echo esc_html( $format_opcache_bytes( $opcache_health['used_bytes'] ) ); ?></td>
+							<td><?php echo esc_html( $format_opcache_bytes( $opcache_health['free_bytes'] ) ); ?></td>
+							<td><?php echo esc_html( $format_opcache_bytes( $opcache_health['wasted_bytes'] ) ); ?></td>
+							<td><?php echo esc_html( $format_opcache_bytes( $opcache_health['total_bytes'] ) ); ?></td>
+						</tr></tbody>
+					</table>
+				</div>
+				<p><?php esc_html_e( 'Wasted memory is separate from used and free memory and is included in the total.', 'memory-health' ); ?></p>
+				<h3><?php esc_html_e( 'Runtime diagnostics', 'memory-health' ); ?></h3>
 				<div class="wmh-table-scroll">
 					<table class="widefat striped">
 						<thead><tr><th scope="col"><?php esc_html_e( 'Setting', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Value', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Note', 'memory-health' ); ?></th></tr></thead>
