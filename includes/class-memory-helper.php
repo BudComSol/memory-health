@@ -14,6 +14,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class TWCMI_Helper {
 	/**
+	 * Describe whether WordPress is using an external object cache.
+	 *
+	 * @return string
+	 */
+	public static function get_object_cache_status() {
+		return wp_using_ext_object_cache() ? __( 'In use', 'memory-health' ) : __( 'Not in use', 'memory-health' );
+	}
+
+	/**
 	 * Get memory data.
 	 *
 	 * @return array

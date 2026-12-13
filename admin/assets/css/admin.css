@@ -86,6 +86,11 @@
 	overflow-x: auto;
 }
 
+.wmh-report-preview {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
 .wmh-threshold-table {
 	max-width: 650px;
 }

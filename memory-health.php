@@ -26,6 +26,7 @@ define( 'TWCMI_OPTION', 'twcmi_settings' );
 
 require_once TWCMI_DIR . 'includes/class-health-status.php';
 require_once TWCMI_DIR . 'includes/class-memory-helper.php';
+require_once TWCMI_DIR . 'includes/class-autoload-options.php';
 require_once TWCMI_DIR . 'includes/class-report-generator.php';
 require_once TWCMI_DIR . 'admin/class-admin-page.php';
 require_once TWCMI_DIR . 'admin/class-dashboard-widget.php';

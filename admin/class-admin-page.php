@@ -140,11 +140,14 @@ class TWCMI_Admin_Page {
 			self::render_autoload_page();
 			return;
 		}
+		if ( 'report' === $tab ) {
+			self::render_report_page();
+			return;
+		}
 
 		$settings       = TWCMI::get_settings();
 		$memory         = TWCMI_Helper::get_memory_data();
 		$server         = TWCMI_Helper::get_server_info( ! empty( $settings['show_server_ip'] ) );
-		$report         = TWCMI_Report_Generator::generate( ! empty( $settings['show_server_ip'] ) );
 		$status         = $memory['status'];
 		$circumference  = 314;
 		$stroke_offset  = $circumference - ( $circumference * (float) $memory['percentage_precise'] / 100 );
@@ -227,10 +230,9 @@ class TWCMI_Admin_Page {
 					</section>
 
 					<section class="wmh-actions" aria-label="<?php esc_attr_e( 'Server report actions', 'memory-health' ); ?>">
-						<button type="button" class="button button-primary wmh-copy-report" data-report="<?php echo esc_attr( $report ); ?>">
-							<?php esc_html_e( 'Copy Server Report', 'memory-health' ); ?>
-						</button>
-						<span class="wmh-copy-feedback" role="status" aria-live="polite"></span>
+						<a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'tab', 'report', admin_url( 'admin.php?page=' . self::SLUG ) ) ); ?>">
+							<?php esc_html_e( 'View Server Report', 'memory-health' ); ?>
+						</a>
 						<span class="wmh-updated"><?php esc_html_e( 'Last updated: just now', 'memory-health' ); ?></span>
 					</section>
 				</main>
@@ -331,6 +333,7 @@ class TWCMI_Admin_Page {
 			'thresholds' => __( 'Memory Thresholds', 'memory-health' ),
 			'diagnose'   => __( 'Diagnose', 'memory-health' ),
 			'autoload'   => __( 'Autoloaded Options', 'memory-health' ),
+			'report'     => __( 'Support Report', 'memory-health' ),
 		);
 		echo '<nav class="nav-tab-wrapper wmh-tabs" aria-label="' . esc_attr__( 'Site Memory Inspector views', 'memory-health' ) . '">';
 		foreach ( $tabs as $tab => $label ) {
@@ -350,32 +353,7 @@ class TWCMI_Admin_Page {
 	 * Render stored sizes of autoloaded options for the current site.
 	 */
 	private static function render_autoload_page() {
-		global $wpdb;
-
-		$autoload_values = function_exists( 'wp_autoload_values_to_autoload' ) ? wp_autoload_values_to_autoload() : array( 'yes' );
-		$summary         = array( 'option_count' => 0, 'total_bytes' => 0 );
-		$options         = array();
-		$error           = false;
-
-		if ( ! empty( $autoload_values ) ) {
-			$placeholders = implode( ', ', array_fill( 0, count( $autoload_values ), '%s' ) );
-			// The table name comes from WordPress; all autoload values are prepared.
-			$summary_query = $wpdb->prepare(
-				"SELECT COUNT(*) AS option_count, COALESCE(SUM(OCTET_LENGTH(option_value)), 0) AS total_bytes FROM {$wpdb->options} WHERE autoload IN ($placeholders)",
-				$autoload_values
-			);
-			$summary = $wpdb->get_row( $summary_query, ARRAY_A );
-			$error   = ! empty( $wpdb->last_error ) || ! is_array( $summary );
-
-			if ( ! $error ) {
-				$options_query = $wpdb->prepare(
-					"SELECT option_name, OCTET_LENGTH(option_value) AS size_bytes FROM {$wpdb->options} WHERE autoload IN ($placeholders) ORDER BY size_bytes DESC, option_name ASC LIMIT 10",
-					$autoload_values
-				);
-				$options = $wpdb->get_results( $options_query, ARRAY_A );
-				$error   = ! empty( $wpdb->last_error ) || ! is_array( $options );
-			}
-		}
+		$data = TWCMI_Autoload_Options::get_data( true );
 		?>
 		<div class="wrap site-memory-inspector-wrap">
 			<header class="wmh-header">
@@ -386,26 +364,28 @@ class TWCMI_Admin_Page {
 				<h2><?php esc_html_e( 'Autoloaded Options', 'memory-health' ); ?></h2>
 				<p><?php esc_html_e( 'Autoloaded options are normally loaded together by WordPress. These are stored database value sizes, not PHP memory usage; caching and serialization can affect actual memory use.', 'memory-health' ); ?></p>
 				<p><?php esc_html_e( 'Option values are not displayed. Names do not reliably identify their owner; check with the relevant plugin or theme author before changing or deleting an option.', 'memory-health' ); ?></p>
-				<?php if ( $error ) : ?>
+				<h3><?php esc_html_e( 'Investigating a large option', 'memory-health' ); ?></h3>
+				<p><?php esc_html_e( 'Back up your site first. Check plugin and theme documentation or ask the author whether the option is needed and how to reduce it safely. Test any changes on a staging site; do not delete or disable autoloading for an option solely because it is large.', 'memory-health' ); ?></p>
+				<?php if ( false === $data ) : ?>
 					<p class="notice notice-error inline"><?php esc_html_e( 'Could not load autoloaded options. Check the database connection and try again.', 'memory-health' ); ?></p>
 				<?php else : ?>
 					<p>
 						<strong><?php esc_html_e( 'Total stored size:', 'memory-health' ); ?></strong>
-						<?php echo esc_html( self::format_autoload_size( $summary['total_bytes'] ) ); ?>
+						<?php echo esc_html( TWCMI_Autoload_Options::format_size( $data['total_bytes'] ) ); ?>
 						&middot;
 						<strong><?php esc_html_e( 'Options:', 'memory-health' ); ?></strong>
-						<?php echo esc_html( number_format_i18n( (int) $summary['option_count'] ) ); ?>
+						<?php echo esc_html( number_format_i18n( (int) $data['option_count'] ) ); ?>
 					</p>
 					<h3><?php esc_html_e( 'Largest autoloaded options', 'memory-health' ); ?></h3>
-					<?php if ( empty( $options ) ) : ?>
+					<?php if ( empty( $data['options'] ) ) : ?>
 						<p><?php esc_html_e( 'No autoloaded options found.', 'memory-health' ); ?></p>
 					<?php else : ?>
 						<div class="wmh-table-scroll">
 							<table class="widefat striped">
 								<thead><tr><th scope="col"><?php esc_html_e( 'Option name', 'memory-health' ); ?></th><th scope="col"><?php esc_html_e( 'Stored size', 'memory-health' ); ?></th></tr></thead>
 								<tbody>
-									<?php foreach ( $options as $option ) : ?>
-										<tr><td><code><?php echo esc_html( $option['option_name'] ); ?></code></td><td><?php echo esc_html( self::format_autoload_size( $option['size_bytes'] ) ); ?></td></tr>
+									<?php foreach ( $data['options'] as $option ) : ?>
+										<tr><td><code><?php echo esc_html( $option['option_name'] ); ?></code></td><td><?php echo esc_html( TWCMI_Autoload_Options::format_size( $option['size_bytes'] ) ); ?></td></tr>
 									<?php endforeach; ?>
 								</tbody>
 							</table>
@@ -418,13 +398,26 @@ class TWCMI_Admin_Page {
 	}
 
 	/**
-	 * Format a stored option size, including zero bytes.
-	 *
-	 * @param int|string $bytes Size in bytes.
-	 * @return string
+	 * Render an on-demand support report for review and copying.
 	 */
-	private static function format_autoload_size( $bytes ) {
-		return (int) $bytes > 0 ? size_format( (int) $bytes, 2 ) : __( '0 B', 'memory-health' );
+	private static function render_report_page() {
+		$settings = TWCMI::get_settings();
+		$report   = TWCMI_Report_Generator::generate( ! empty( $settings['show_server_ip'] ) );
+		?>
+		<div class="wrap site-memory-inspector-wrap">
+			<header class="wmh-header">
+				<div><h1><?php esc_html_e( 'Site Memory Inspector', 'memory-health' ); ?></h1></div>
+			</header>
+			<?php self::render_tabs( 'report' ); ?>
+			<section class="wmh-card">
+				<h2><?php esc_html_e( 'Support Report', 'memory-health' ); ?></h2>
+				<p><?php esc_html_e( 'Review this report before sharing. It does not include option names or values. Server IP is included only when enabled in settings.', 'memory-health' ); ?></p>
+				<pre class="wmh-report-preview"><?php echo esc_html( $report ); ?></pre>
+				<button type="button" class="button button-primary wmh-copy-report" data-report="<?php echo esc_attr( $report ); ?>"><?php esc_html_e( 'Copy Server Report', 'memory-health' ); ?></button>
+				<span class="wmh-copy-feedback" role="status" aria-live="polite"></span>
+			</section>
+		</div>
+		<?php
 	}
 
 	/**
@@ -452,6 +445,7 @@ class TWCMI_Admin_Page {
 			array( 'memory_get_peak_usage(false)', function_exists( 'memory_get_peak_usage' ) ? size_format( memory_get_peak_usage( false ), 1 ) : $unavailable, __( 'Peak actually used by PHP.', 'memory-health' ) ),
 			array( 'WP_MEMORY_LIMIT', defined( 'WP_MEMORY_LIMIT' ) ? (string) WP_MEMORY_LIMIT : $unavailable, __( 'WordPress default memory limit.', 'memory-health' ) ),
 			array( 'WP_MAX_MEMORY_LIMIT', defined( 'WP_MAX_MEMORY_LIMIT' ) ? (string) WP_MAX_MEMORY_LIMIT : $unavailable, __( 'WordPress limit used when it raises memory for certain tasks.', 'memory-health' ) ),
+			array( __( 'External object cache', 'memory-health' ), TWCMI_Helper::get_object_cache_status(), __( 'Whether WordPress is using an external object cache; the provider and persistence are not verified.', 'memory-health' ) ),
 			array( 'opcache.enable', $ini_switch( 'opcache.enable' ), '' ),
 			array( 'opcache.enable_cli', $ini_switch( 'opcache.enable_cli' ), '' ),
 			array( 'opcache.memory_consumption', $ini_value( 'opcache.memory_consumption', ' MB' ), __( 'Configured shared memory.', 'memory-health' ) ),
@@ -532,7 +526,7 @@ class TWCMI_Admin_Page {
 			<?php self::render_tabs( 'thresholds' ); ?>
 			<section class="wmh-card wmh-thresholds">
 				<h2><?php esc_html_e( 'Memory Thresholds', 'memory-health' ); ?></h2>
-				<p><?php esc_html_e( 'These values describe the limits and status thresholds used by the dashboard. Memory usage and the PHP runtime limit can vary between requests.', 'memory-health' ); ?></p>
+				<p><?php esc_html_e( 'These values describe the limits and status thresholds used by the dashboard. Memory usage and the PHP runtime limit can vary between requests. A limit of -1 means unlimited.', 'memory-health' ); ?></p>
 				<div class="wmh-table-scroll">
 					<table class="widefat striped">
 						<thead><tr><th><?php esc_html_e( 'Setting', 'memory-health' ); ?></th><th><?php esc_html_e( 'Value', 'memory-health' ); ?></th><th><?php esc_html_e( 'Meaning', 'memory-health' ); ?></th></tr></thead>
@@ -544,6 +538,17 @@ class TWCMI_Admin_Page {
 						</tbody>
 					</table>
 				</div>
+				<?php
+				$wp_limit      = defined( 'WP_MEMORY_LIMIT' ) ? trim( (string) WP_MEMORY_LIMIT ) : '';
+				$php_limit     = trim( (string) $memory['php_limit'] );
+				$wp_bytes      = TWCMI_Helper::size_to_bytes( $wp_limit );
+				$php_bytes     = TWCMI_Helper::size_to_bytes( $php_limit );
+				$wp_unlimited  = '-1' === $wp_limit;
+				$php_unlimited = '-1' === $php_limit;
+				if ( ( $wp_bytes > 0 || $wp_unlimited ) && ( $php_bytes > 0 || $php_unlimited ) && ( $wp_unlimited !== $php_unlimited || $wp_bytes !== $php_bytes ) ) :
+					?>
+					<p><?php esc_html_e( 'The current PHP runtime limit differs from WP_MEMORY_LIMIT. Dashboard percentages use the WordPress default limit when positive, otherwise the PHP limit. WordPress may raise the PHP limit for certain tasks.', 'memory-health' ); ?></p>
+				<?php endif; ?>
 				<h3><?php esc_html_e( 'Status Thresholds Absolute Values', 'memory-health' ); ?></h3>
 				<div class="wmh-table-scroll">
 					<table class="widefat striped wmh-threshold-table">
