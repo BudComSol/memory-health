@@ -70,6 +70,8 @@ $twcmi_meta = array( 1 => array( 'twcmi_review_banner_dismissed' => 1 ) );
 $twcmi_html = twcmi_render_review();
 twcmi_check( false !== strpos( $twcmi_html, 'is-dismissible' ) && false !== strpos( $twcmi_html, 'reviews/?rate=5#new-post' ), 'Previously dismissed notice should reappear with a review link' );
 twcmi_check( false !== strpos( $twcmi_html, 'name="action" value="twcmi_reviewed"' ) && false !== strpos( $twcmi_html, 'name="_wpnonce"' ), 'Review confirmation form is missing' );
+twcmi_check( false !== strpos( $twcmi_html, 'If you like our Memory Health plugin, we would be grateful if you awarded it' ) && false !== strpos( $twcmi_html, 'as it really helps our exposure.' ) && false !== strpos( $twcmi_html, 'already reviewed it.' ), 'Review banner copy is incomplete' );
+twcmi_check( false !== strpos( $twcmi_html, 'wmh-review-confirmation' ), 'Review confirmation should be inline' );
 twcmi_check( false !== strpos( twcmi_render_review(), 'wmh-review-banner' ), 'A page reload should show the notice again' );
 
 $twcmi_screen = 'dashboard';

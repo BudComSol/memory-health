@@ -66,14 +66,14 @@ class TWCMI_Admin_Page {
 		?>
 		<div class="notice notice-info is-dismissible wmh-review-banner">
 			<p>
-				<?php esc_html_e( 'If you like our plugin, we would be grateful if you awarded it', 'memory-health' ); ?>
-				<a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/memory-health/reviews/?rate=5#new-post' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '5 stars', 'memory-health' ); ?></a>.
-				<?php esc_html_e( 'It really helps our exposure.', 'memory-health' ); ?>
+				<?php esc_html_e( 'If you like our Memory Health plugin, we would be grateful if you awarded it', 'memory-health' ); ?>
+				<a href="<?php echo esc_url( 'https://wordpress.org/support/plugin/memory-health/reviews/?rate=5#new-post' ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( '5 stars', 'memory-health' ); ?></a>
+				<?php esc_html_e( 'as it really helps our exposure.', 'memory-health' ); ?>
 			</p>
-			<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+			<form class="wmh-review-confirmation" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 				<input type="hidden" name="action" value="twcmi_reviewed">
 				<?php wp_nonce_field( 'twcmi_reviewed' ); ?>
-				<p><button type="submit" class="button-link"><?php esc_html_e( "I've already reviewed it", 'memory-health' ); ?></button></p>
+				<button type="submit" class="button-link"><?php esc_html_e( "I've already reviewed it.", 'memory-health' ); ?></button>
 			</form>
 		</div>
 		<?php
@@ -302,7 +302,7 @@ class TWCMI_Admin_Page {
 								</select>
 							</label>
 							<label class="wmh-field wmh-field-roles">
-								<span><?php esc_html_e( 'Who can see the notice', 'memory-health' ); ?></span>
+								<span><?php esc_html_e( 'Who Views Notice', 'memory-health' ); ?></span>
 								<select name="<?php echo esc_attr( TWCMI_OPTION ); ?>[alert_roles][]" multiple>
 									<?php
 									$roles = get_editable_roles();

@@ -31,9 +31,13 @@
 }
 
 .wmh-review-banner p {
-	margin: 12px 0;
+	display: inline;
+	margin: 0;
 }
 
+.wmh-review-confirmation {
+	display: inline;
+}
 .wmh-layout {
 	display: grid;
 	gap: 24px;
