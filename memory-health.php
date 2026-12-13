@@ -3,7 +3,7 @@
  * Plugin Name: Memory Health
  * Description: Monitor your WordPress memory usage with a clean, lightweight dashboard.
  * Plugin URl: https://wordpress.org/plugins/memory-health
- * Version: 1.0.1
+ * Version: 1.0.3
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: BudComSol
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TWCMI_VERSION', '1.0.1' );
+define( 'TWCMI_VERSION', '1.0.3' );
 define( 'TWCMI_FILE', __FILE__ );
 define( 'TWCMI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TWCMI_URL', plugin_dir_url( __FILE__ ) );
